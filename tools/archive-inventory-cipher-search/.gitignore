@@ -1,0 +1,10 @@
+# working data produced by the pipeline (large, regenerable)
+pipeline/pdfs/
+pipeline/pages/
+pipeline/ocr/
+pipeline/site/
+pipeline/*.pkl
+pipeline/*.log
+pipeline/ref_vocab.json
+pipeline/hits.csv
+site/data.json

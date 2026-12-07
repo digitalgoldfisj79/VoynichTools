@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory cipher finder</title>
+<meta name="claude:search" content="A working search tool over the online inventories of the Florence State Archive for collections that begin before 1550. Type a word, part of a word or a pattern and get the inventory pages that contain it, each linked to the page of the original PDF. A preset finds spellings of cifra and zifra. Plain reference-tool look: a dark band with the search box, results grouped by inventory, a coverage table and notes on limits.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a reading-room reference tool; exact, quiet, no flourish.
+   IDEA: the archive's own finding aid, made searchable: request slip in hand.
+   PICTURE: the working search itself, results as call-numbers with page links.
+   COLOUR+TYPE: white, archival ink-blue band, vermilion only for matched words (rubrication); Libre Franklin + Inter.
+   LAYOUT: search band full width, results column under it, coverage + limits below. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1117);--ink:light-dark(#15181d,#e7eaee);--mute:light-dark(#5b6470,#9aa4b1);--band:light-dark(#123047,#0a1d2c);--bandink:#f2f5f8;--line:light-dark(#dde2e8,#26303b);--rub:light-dark(#c2410c,#ff8a4c);--chip:light-dark(#eef2f6,#18212b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Libre Franklin",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+a{color:inherit}.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:var(--bandink)}
+.top h1{font-size:clamp(30px,4.2vw,46px)}
+.lede{max-width:68ch;color:#c9d4de;margin:10px 0 22px}
+form{display:flex;gap:10px;flex-wrap:wrap}
+#q{flex:1 1 320px;font:16px/1.3 Inter,sans-serif;padding:13px 14px;border-radius:8px;border:1px solid #3d5a70;background:#0b2234;color:#fff;min-height:48px}
+#q:focus-visible,button:focus-visible{outline:3px solid #ffb38a;outline-offset:2px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #3d5a70;background:#1b4462;color:#fff;cursor:pointer}
+button.go{background:#e8eef3;color:#102638;border-color:#e8eef3}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.presets button{min-height:38px;font-weight:500;font-size:14px;background:transparent}
+.help{font-size:13.5px;color:#aebccb;margin:12px 0 0;max-width:80ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:#2c4a60;border:1px solid #2c4a60;border-radius:8px;overflow:hidden;margin-top:26px}
+.stats div{background:var(--band);padding:12px 14px}.stats b{display:block;font:700 clamp(22px,2.6vw,30px)/1.1 "Libre Franklin",sans-serif;white-space:nowrap}.stats span{font-size:13px;color:#aebccb}
+</style>
+<header class="band top"><div class="wrap">
+  <h1>Find cipher references in Florence's archive inventories</h1>
+  <p class="lede">A toy of the archive-inventory search: every inventory PDF the Archivio di Stato di Firenze links for collections that begin by 1550, read from the text already in the PDF or by OCR, and indexed by word. Each result opens the original PDF at that page.</p>
+  <form id="f" role="search">
+    <label for="q" class="sr" style="position:absolute;left:-9999px">Search words</label>
+    <input id="q" autocomplete="off" spellcheck="false" placeholder="e.g. cifr   ·   zif   ·   alfabet   ·   /^z[iy]f/" disabled>
+    <button class="go" type="submit" disabled id="go">Search</button>
+  </form>
+  <div class="presets" id="presets">
+    <select id="era" aria-label="Collections" style="min-height:38px;border-radius:8px;border:1px solid #3d5a70;background:#0b2234;color:#fff;font:500 14px Inter,sans-serif;padding:0 10px">
+      <option value="1550">Collections starting by 1550</option><option value="1500">Starting by 1500 (14th–15th c.)</option><option value="1400">Starting by 1400</option>
+    </select>
+    <button type="button" data-q="#cipher">Cipher spellings</button>
+    <button type="button" data-q="decifr">decifr…</button>
+    <button type="button" data-q="alfabet">alfabet…</button>
+    <button type="button" data-q="chiave">chiave</button>
+    <button type="button" data-q="segret">segret…</button>
+  </div>
+  <p class="help">Each word matches any indexed word that contains it (<code>cifr</code> finds cifra, decifrato, cifrario). Several words must all be on the same page. <code>/pattern/</code> is a regular expression tested against each word. "Cipher spellings" runs <code>[cz]h?[iy]f{1,2}e?r</code> plus <code>crittogra</code>, excluding Lucifero, Crociferi, vociferare, mazziferi and similar, and shows the surrounding text. Page tags give the source: <i>text</i> = the PDF's own text layer, <i>OCR n</i> = Tesseract's mean confidence for that page (orange below 80: expect misreadings).</p>
+  <div class="stats" id="stats" aria-live="polite"><div><b id="load">Loading…</b><span id="loadsub">index</span></div></div>
+</div></header>
+
+<style>
+.res h2{font-size:clamp(22px,2.4vw,28px);margin-bottom:6px}
+.sum{color:var(--mute);margin:0 0 14px}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px}.words span{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:13.5px}
+.doc{border-top:1px solid var(--line);padding:16px 0}
+.doc h3{margin:0 0 2px;font:600 17px/1.3 Inter,sans-serif}
+.meta{font-size:13.5px;color:var(--mute);margin-bottom:8px;overflow-wrap:anywhere}
+.pages{display:flex;flex-wrap:wrap;gap:6px}
+.pages a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:14px;min-height:36px;white-space:nowrap}
+.pages a:hover{border-color:var(--rub)}
+.tag{font-size:11.5px;color:var(--mute)}.low{color:var(--rub)}
+.hit{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--line);font-size:14.5px;overflow-wrap:anywhere}
+.hit a{font-weight:600;text-decoration:none;white-space:nowrap}
+mark{background:none;color:var(--rub);font-weight:700}
+.more{margin-top:16px}.more button{background:var(--chip);color:var(--ink);border-color:var(--line)}
+.empty{color:var(--mute)}
+</style>
+<main class="band res"><div class="wrap" id="out">
+  <p class="empty">The index is loading. Once it has loaded, try “Cipher spellings”.</p>
+</div></main>
+
+<style>
+.cov h2{font-size:clamp(22px,2.4vw,28px);margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.notes{max-width:75ch}.notes li{margin-bottom:8px}
+</style>
+<section class="band cov" style="border-top:1px solid var(--line)"><div class="wrap">
+  <h2>What this covers, and what it cannot find</h2>
+  <ul class="notes">
+    <li><b>An inventory only finds what its compiler wrote down.</b> The test case: Mark Knowles' 1424 Milanese cipher letters are in Dieci di Balìa, and the Responsive inventory entry for unit 7 gives date ranges only. No search of inventories can reach them. A blank result here says nothing about the boxes themselves.</li>
+    <li><b>Handwritten inventories are not searchable yet.</b> Each scanned PDF was probed on three pages. Where Tesseract's confidence came out below 65 (handwriting, or very poor scans), the rest of the file was skipped; those files are marked in the table and need handwriting recognition.</li>
+    <li><b>OCR errors.</b> Typed and printed pages OCR at about 94–97 confidence, but single letters still go wrong, so a misread word will not match. Pages read from the PDF's own text layer are as good as that layer.</li>
+    <li><b>Collections chosen by start date on the archive's index page</b> (first year or century given ≤ 1550). Parsing errors can include a later collection (the 20th-century Bueno Caterina papers got in this way) or miss an earlier one. One inventory over 200 MB (n193_terza_low.pdf) was not downloaded.</li>
+    <li><b>Surnames and other senses still match.</b> Ciferi and Cifferi are surnames; cifra also means a sum, a monogram or a hallmark. In a random 25 of the hits, 21 were about ciphers.</li>
+    <li><b>The page ships a word index, not the inventories' text.</b> Context is shown only for the cipher-spelling hits; for everything else, open the page at the archive.</li>
+  </ul>
+  <details><summary>Coverage by inventory file</summary>
+    <div class="scroll"><table class="stack" id="cov"><thead><tr><th>File</th><th>Collection</th><th class="n">Starts</th><th class="n">Pages</th><th class="n">Text layer</th><th class="n">OCR'd</th><th>OCR status</th></tr></thead><tbody></tbody></table></div>
+  </details>
+  <p class="tag" id="built"></p>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D=null,decoded=null;
+const CIPHER=/[cz]h?[iy]f{1,2}e?r|crittogra/i, STOP=/(?:lu|cro|cru|pa|vo)cifer|mazzifer/i;
+const PAGE=300;
+
+async function load(){
+  try{
+    const r=await fetch('data.json');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const total=+r.headers.get('content-length')||0, reader=r.body.getReader(), parts=[]; let got=0;
+    for(;;){const {done,value}=await reader.read(); if(done)break; parts.push(value); got+=value.length;
+      $('#load').textContent=(got/1e6).toFixed(1)+' MB'; $('#loadsub').textContent=total?'of '+(total/1e6).toFixed(1)+' MB':'received';}
+    const buf=new Blob(parts);
+    const head=new Uint8Array(await buf.slice(0,2).arrayBuffer());
+    const txt=(head[0]===0x1f&&head[1]===0x8b)?await new Response(buf.stream().pipeThrough(new DecompressionStream('gzip'))).text():await buf.text();
+    D=JSON.parse(txt); decoded=new Array(D.words.length);
+    ready();
+  }catch(e){$('#load').textContent='Could not load';$('#loadsub').textContent=String(e.message||e);}
+}
+function postings(i){ if(!decoded[i]){let a=D.post[i],o=new Array(a.length),x=0;for(let k=0;k<a.length;k++){x+=a[k];o[k]=x}decoded[i]=o} return decoded[i]; }
+
+function ready(){
+  const s=D.stats, f=n=>Number(n).toLocaleString('en-GB');
+  $('#stats').innerHTML=[[f(s.pdfs_downloaded),'inventory PDFs'],[f(s.searchable_pages),'pages searchable'],[f(s.pages_text_layer),'from PDF text layer'],[f(s.pages_ocr_done),"pages OCR'd"],[f(s.pages_image-s.pages_ocr_done),'scanned pages not searchable'],[f(s.cipher_hit_pages),'pages with a cipher spelling']]
+    .map(([b,t])=>`<div><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('');
+  $('#cov tbody').innerHTML=D.docs.map(d=>`<tr><td><a href="${esc(d.url)}">${esc(d.file)}</a></td><td>${esc(d.fonds.join('; '))}</td><td class="n">${d.start<9999?esc(d.start):''}</td><td class="n">${esc(d.pages)}</td><td class="n">${esc(d.text_pages)}</td><td class="n">${esc(d.ocr_pages)}</td><td>${esc(d.ocr_status||'')}</td></tr>`).join('');
+  $('#built').textContent='Built '+s.built+' from '+s.source+'.';
+  for(const el of ['#q','#go']) $(el).disabled=false;
+  const h=location.hash.slice(1); if(h==='cipher') run('#cipher');
+}
+
+function matchWords(term){
+  let test;
+  if(term.length>2&&term.startsWith('/')&&term.endsWith('/')){ const re=new RegExp(term.slice(1,-1),'i'); test=w=>re.test(w); }
+  else { const t=term.toLowerCase(); test=w=>w.includes(t); }
+  const out=[]; for(let i=0;i<D.words.length;i++) if(test(D.words[i])) out.push(i); return out;
+}
+function cipherWords(){ const out=[]; for(let i=0;i<D.words.length;i++){const w=D.words[i]; if(CIPHER.test(w)&&!STOP.test(w)) out.push(i)} return out; }
+
+let lastQ='';
+function run(q){
+  q=q.trim(); if(!q||!D) return; lastQ=q;
+  $('#q').value=q==='#cipher'?'':q;
+  let terms, wordSets;
+  try{
+    if(q==='#cipher'){ terms=['Cipher spellings']; wordSets=[cipherWords()]; }
+    else { terms=q.split(/\s+/).filter(t=>t.length>=2); wordSets=terms.map(matchWords); }
+  }catch(e){ $('#out').innerHTML=`<p class="empty">That pattern is not a valid regular expression: ${esc(e.message)}</p>`; return; }
+  let pages=null; const cut=+$('#era').value;
+  for(const ws of wordSets){ const set=new Set(); for(const i of ws) for(const g of postings(i)) if(D.docs[D.pd[g]].start<=cut) set.add(g); pages=pages===null?set:new Set([...pages].filter(g=>set.has(g))); }
+  const list=[...(pages||[])].sort((a,b)=>a-b);
+  const matched=wordSets.flat().map(i=>[D.words[i],D.post[i].length]).sort((a,b)=>b[1]-a[1]);
+  render(q,terms,list,matched,0);
+}
+
+function hl(text,q){ let h=esc(text); if(q==='#cipher'){ return h.replace(/[\p{L}]*(?:[cz]h?[iy]f{1,2}e?r|crittogra)[\p{L}]*/giu,m=>STOP.test(m)?m:`<mark>${m}</mark>`);} return h; }
+
+function render(q,terms,list,matched,shown){
+  const byDoc=new Map(); for(const g of list){const d=D.pd[g]; if(!byDoc.has(d))byDoc.set(d,[]); byDoc.get(d).push(g);}
+  const hitsBy=new Map(); if(q==='#cipher') for(const h of D.hits){ if(!hitsBy.has(h.g))hitsBy.set(h.g,[]); hitsBy.get(h.g).push(h); }
+  const docs=[...byDoc.entries()].sort((a,b)=>(b[1].length-a[1].length)||(D.docs[a[0]].start-D.docs[b[0]].start));
+  let html=`<h2>${list.length?list.length.toLocaleString('en-GB')+' page'+(list.length>1?'s':'')+' in '+byDoc.size+' inventor'+(byDoc.size>1?'ies':'y'):'No pages found'}</h2>`;
+  html+=`<p class="sum">${terms.length>1?'All of: ':''}${terms.map(t=>'<b>'+esc(t)+'</b>').join(', ')}, in collections starting by ${esc($('#era').value)}. Inventories with the most matching pages first.</p>`;
+  if(matched.length) html+=`<div class="words" aria-label="Matched words">${matched.slice(0,60).map(([w,n])=>`<span>${esc(w)} · ${n}</span>`).join('')}${matched.length>60?`<span>+${matched.length-60} more forms</span>`:''}</div>`;
+  if(!list.length) html+=`<p class="empty">No indexed page contains that. Remember that ${(D.stats.pages_image-D.stats.pages_ocr_done).toLocaleString('en-GB')} scanned pages are not searchable yet.</p>`;
+  let budget=PAGE*(shown+1), used=0;
+  for(const [d,gs] of docs){
+    if(used>=budget) break;
+    const doc=D.docs[d];
+    html+=`<div class="doc"><h3>${esc(doc.fonds.join('; '))}</h3><div class="meta">${esc(doc.file)}${doc.start<9999?' · from '+esc(doc.start):''} · ${gs.length} page${gs.length>1?'s':''}</div>`;
+    if(q==='#cipher'){
+      for(const g of gs){ if(used++>=budget)break; const pg=D.pn[g], src=D.ps[g], c=D.pc[g];
+        for(const h of (hitsBy.get(g)||[]).slice(0,4)) html+=`<p class="hit"><a href="${esc(doc.url)}#page=${pg}">p. ${pg}</a> <span class="tag ${src==='O'&&c<80?'low':''}">${src==='O'?'OCR '+c:'text layer'}</span><br>…${hl(h.c,q)}…</p>`; }
+    } else {
+      html+='<div class="pages">'+gs.slice(0,Math.max(0,budget-used)).map(g=>{used++;const pg=D.pn[g],src=D.ps[g],c=D.pc[g];return `<a href="${esc(doc.url)}#page=${pg}">p. ${pg}<span class="tag ${src==='O'&&c<80?'low':''}">${src==='O'?'OCR '+Math.round(c):'text'}</span></a>`}).join('')+'</div>';
+    }
+    html+='</div>';
+  }
+  if(used<list.length && used>=budget) html+=`<div class="more"><button type="button" id="more">Show more</button></div>`;
+  $('#out').innerHTML=html;
+  const m=$('#more'); if(m) m.addEventListener('click',()=>render(q,terms,list,matched,shown+1));
+}
+
+const show=()=>{const o=$('#out'); if(o.getBoundingClientRect().top>window.innerHeight*0.6) o.scrollIntoView({block:'start'})};
+$('#f').addEventListener('submit',e=>{e.preventDefault();run($('#q').value);show()});
+$('#era').addEventListener('change',()=>{ if(lastQ) run(lastQ) });
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('button'); if(b){run(b.dataset.q);show()}});
+load();
+}
+</script>
+</body>
+</html>
