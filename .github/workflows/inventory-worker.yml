@@ -14,7 +14,7 @@ on:
         description: 'Stop claiming new work after this many minutes'
         default: '300'
   schedule:
-    - cron: '17 */6 * * *'
+    - cron: '17 9,13,17 * * *'   # 09:17, 13:17, 17:17 UTC: cultura.gov.it answers UK requests only ~08-20 GMT
 
 concurrency:
   group: inventory-cipher-worker
