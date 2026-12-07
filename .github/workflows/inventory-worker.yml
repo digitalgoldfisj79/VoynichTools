@@ -1,0 +1,36 @@
+name: inventory-cipher-worker
+
+# Processes queued inventories for Inventory Cipher Finder: downloads each PDF, reads the
+# text layer, OCRs scanned pages with Claude Haiku 5.5 via OpenRouter, writes pages back.
+# Secrets needed (repo Settings -> Secrets and variables -> Actions):
+#   WORKER_API_URL      the deployed worker-api function URL
+#   WORKER_TOKEN        same value as the app's WORKER_TOKEN secret
+#   OPENROUTER_API_KEY  OpenRouter key (set a spending limit on it)
+
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: 'Stop claiming new work after this many minutes'
+        default: '300'
+  schedule:
+    - cron: '17 */6 * * *'
+
+concurrency:
+  group: inventory-cipher-worker
+  cancel-in-progress: false
+
+jobs:
+  work:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PDF tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils qpdf
+      - name: Run worker
+        env:
+          WORKER_API_URL: ${{ secrets.WORKER_API_URL }}
+          WORKER_TOKEN: ${{ secrets.WORKER_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python3 tools/archive-inventory-cipher-search/worker/worker.py --minutes "${{ github.event.inputs.minutes || '300' }}"
