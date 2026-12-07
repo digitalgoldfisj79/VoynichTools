@@ -1,0 +1,702 @@
+[
+ {
+  "name": "Archivio di Stato dell'Aquila",
+  "city": "L'Aquila",
+  "region": "Abruzzo",
+  "index_url": "https://archiviodistatolaquila.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato della Spezia",
+  "city": "La Spezia",
+  "region": "Liguria",
+  "index_url": "https://archiviodistatolaspezia.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Agrigento",
+  "city": "Agrigento",
+  "region": "Sicilia",
+  "index_url": "https://archiviodistatoagrigento.beniculturali.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Alessandria",
+  "city": "Alessandria",
+  "region": "Piemonte",
+  "index_url": "https://archiviodistatoalessandria.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Ancona",
+  "city": "Ancona",
+  "region": "Marche",
+  "index_url": "https://archiviodistatoancona.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Arezzo",
+  "city": "Arezzo",
+  "region": "Toscana",
+  "index_url": "https://archiviodistatoarezzo.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Ascoli Piceno",
+  "city": "Ascoli Piceno",
+  "region": "Marche",
+  "index_url": "https://www.archiviodistatoap.it/",
+  "url_source": "exa"
+ },
+ {
+  "name": "Archivio di Stato di Asti",
+  "city": "Asti",
+  "region": "Piemonte",
+  "index_url": "https://archiviodistatoasti.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Avellino",
+  "city": "Avellino",
+  "region": "Campania",
+  "index_url": "https://asavellino.beniculturali.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Bari",
+  "city": "Bari",
+  "region": "Puglia",
+  "index_url": "https://archiviodistatodibari.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Barletta-Andria-Trani",
+  "city": "Barletta-Andria-Trani",
+  "region": "Puglia",
+  "index_url": "https://archiviodistatobat.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Belluno",
+  "city": "Belluno",
+  "region": "Veneto",
+  "index_url": "https://archiviodistatobelluno.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Benevento",
+  "city": "Benevento",
+  "region": "Campania",
+  "index_url": "https://asbn.cultura.gov.it/",
+  "url_source": "exa"
+ },
+ {
+  "name": "Archivio di Stato di Bergamo",
+  "city": "Bergamo",
+  "region": "Lombardia",
+  "index_url": "https://asbergamo.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Biella",
+  "city": "Biella",
+  "region": "Piemonte",
+  "index_url": "https://archiviodistatobiella.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Bologna",
+  "city": "Bologna",
+  "region": "Emilia-Romagna",
+  "index_url": "https://archiviodistatobologna.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Bolzano",
+  "city": "Bolzano",
+  "region": "Trentino-Alto Adige",
+  "index_url": "https://archiviodistatobolzano.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Brescia",
+  "city": "Brescia",
+  "region": "Lombardia",
+  "index_url": "https://archiviodistatobrescia.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Brindisi",
+  "city": "Brindisi",
+  "region": "Puglia",
+  "index_url": "https://archiviodistatobrindisi.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Cagliari",
+  "city": "Cagliari",
+  "region": "Sardegna",
+  "index_url": "https://www.archiviostatocagliari.org/patrimonio/inventari-on-line",
+  "url_source": "exa"
+ },
+ {
+  "name": "Archivio di Stato di Caltanissetta",
+  "city": "Caltanissetta",
+  "region": "Sicilia",
+  "index_url": "https://ascaltanissetta.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Campobasso",
+  "city": "Campobasso",
+  "region": "Molise",
+  "index_url": "https://archiviodistatocampobasso.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Caserta",
+  "city": "Caserta",
+  "region": "Campania",
+  "index_url": "https://ascaserta.beniculturali.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Catania",
+  "city": "Catania",
+  "region": "Sicilia",
+  "index_url": "https://archiviodistatocatania.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Catanzaro",
+  "city": "Catanzaro",
+  "region": "Calabria",
+  "index_url": "https://archiviodistatocatanzaro.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Chieti",
+  "city": "Chieti",
+  "region": "Abruzzo",
+  "index_url": "https://archiviodistatochieti.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Como",
+  "city": "Como",
+  "region": "Lombardia",
+  "index_url": "https://archiviodistatocomo.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Cosenza",
+  "city": "Cosenza",
+  "region": "Calabria",
+  "index_url": "https://archiviodistatocosenza.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Cremona",
+  "city": "Cremona",
+  "region": "Lombardia",
+  "index_url": "https://archiviodistatocremona.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Cuneo",
+  "city": "Cuneo",
+  "region": "Piemonte",
+  "index_url": "https://archiviodistatocuneo.cultura.gov.it/",
+  "url_source": "exa"
+ },
+ {
+  "name": "Archivio di Stato di Enna",
+  "city": "Enna",
+  "region": "Sicilia",
+  "index_url": "https://archiviodistatoenna.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Fermo",
+  "city": "Fermo",
+  "region": "Marche",
+  "index_url": "https://archiviodistatofermo.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Ferrara",
+  "city": "Ferrara",
+  "region": "Emilia-Romagna",
+  "index_url": "https://archiviodistatoferrara.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Foggia",
+  "city": "Foggia",
+  "region": "Puglia",
+  "index_url": "https://archiviodistatofoggia.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Forlì-Cesena",
+  "city": "Forlì-Cesena",
+  "region": "Emilia-Romagna",
+  "index_url": "https://archiviodistato-forlicesena.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Frosinone",
+  "city": "Frosinone",
+  "region": "Lazio",
+  "index_url": "https://archiviodistatofrosinone.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Genova",
+  "city": "Genova",
+  "region": "Liguria",
+  "index_url": "https://archiviodistatogenova.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Gorizia",
+  "city": "Gorizia",
+  "region": "Friuli-Venezia Giulia",
+  "index_url": "https://archiviodistatogorizia.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Grosseto",
+  "city": "Grosseto",
+  "region": "Toscana",
+  "index_url": "https://asgrosseto.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Imperia",
+  "city": "Imperia",
+  "region": "Liguria",
+  "index_url": "https://archiviodistatoimperia.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Isernia",
+  "city": "Isernia",
+  "region": "Molise",
+  "index_url": "https://archiviodistatoisernia.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Latina",
+  "city": "Latina",
+  "region": "Lazio",
+  "index_url": "https://archiviodistatolatina.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Lecce",
+  "city": "Lecce",
+  "region": "Puglia",
+  "index_url": "https://archiviodistatolecce.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Livorno",
+  "city": "Livorno",
+  "region": "Toscana",
+  "index_url": "https://archiviodistatolivorno.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Lucca",
+  "city": "Lucca",
+  "region": "Toscana",
+  "index_url": "https://archiviodistatoinlucca.cultura.gov.it/strumenti/inventari-on-line",
+  "url_source": "exa"
+ },
+ {
+  "name": "Archivio di Stato di Macerata",
+  "city": "Macerata",
+  "region": "Marche",
+  "index_url": "https://archiviodistatomacerata.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Mantova",
+  "city": "Mantova",
+  "region": "Lombardia",
+  "index_url": "https://archiviodistatomantova.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Massa",
+  "city": "Massa",
+  "region": "Toscana",
+  "index_url": "https://archiviodistato.massa.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Matera",
+  "city": "Matera",
+  "region": "Basilicata",
+  "index_url": "https://archiviodistatomatera.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Messina",
+  "city": "Messina",
+  "region": "Sicilia",
+  "index_url": "https://archiviodistatomessina.beniculturali.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Milano",
+  "city": "Milano",
+  "region": "Lombardia",
+  "index_url": "https://archiviodistatomilano.cultura.gov.it/patrimonio/fondi-e-inventari",
+  "url_source": "seeded"
+ },
+ {
+  "name": "Archivio di Stato di Modena",
+  "city": "Modena",
+  "region": "Emilia-Romagna",
+  "index_url": "https://asmo.cultura.gov.it/patrimonio/strumenti-di-ricerca",
+  "url_source": "exa"
+ },
+ {
+  "name": "Archivio di Stato di Napoli",
+  "city": "Napoli",
+  "region": "Campania",
+  "index_url": "https://archiviodistatonapoli.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Novara",
+  "city": "Novara",
+  "region": "Piemonte",
+  "index_url": "https://archiviodistatonovara.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Nuoro",
+  "city": "Nuoro",
+  "region": "Sardegna",
+  "index_url": "https://archiviodistatodinuoro.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Oristano",
+  "city": "Oristano",
+  "region": "Sardegna",
+  "index_url": "https://archiviodistatooristano.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Padova",
+  "city": "Padova",
+  "region": "Veneto",
+  "index_url": "https://aspd.cultura.gov.it/indici/",
+  "url_source": "exa"
+ },
+ {
+  "name": "Archivio di Stato di Palermo",
+  "city": "Palermo",
+  "region": "Sicilia",
+  "index_url": "https://archiviodistatodipalermo.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Parma",
+  "city": "Parma",
+  "region": "Emilia-Romagna",
+  "index_url": "https://archiviodistatoparma.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Pavia",
+  "city": "Pavia",
+  "region": "Lombardia",
+  "index_url": "https://archiviodistatopavia.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Perugia",
+  "city": "Perugia",
+  "region": "Umbria",
+  "index_url": "https://archiviodistatoperugia.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Pesaro Urbino",
+  "city": "Pesaro Urbino",
+  "region": "Marche",
+  "index_url": "https://aspesaro.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Pescara",
+  "city": "Pescara",
+  "region": "Abruzzo",
+  "index_url": "https://archiviodistatopescara.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Piacenza",
+  "city": "Piacenza",
+  "region": "Emilia-Romagna",
+  "index_url": "https://archiviodistatopiacenza.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Pisa",
+  "city": "Pisa",
+  "region": "Toscana",
+  "index_url": "https://aspisa.beniculturali.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Pistoia",
+  "city": "Pistoia",
+  "region": "Toscana",
+  "index_url": "https://archiviodistatopistoia.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Pordenone",
+  "city": "Pordenone",
+  "region": "Friuli-Venezia Giulia",
+  "index_url": "https://archiviodistatopordenone.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Potenza",
+  "city": "Potenza",
+  "region": "Basilicata",
+  "index_url": "https://archiviodistatopotenza.beniculturali.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Prato",
+  "city": "Prato",
+  "region": "Toscana",
+  "index_url": "https://archiviodistatoprato.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Ragusa",
+  "city": "Ragusa",
+  "region": "Sicilia",
+  "index_url": "https://asragusa.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Ravenna",
+  "city": "Ravenna",
+  "region": "Emilia-Romagna",
+  "index_url": "https://archiviodistatoravenna.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Reggio Calabria",
+  "city": "Reggio Calabria",
+  "region": "Calabria",
+  "index_url": "https://archiviodistatoreggiocalabria.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Reggio Emilia",
+  "city": "Reggio Emilia",
+  "region": "Emilia-Romagna",
+  "index_url": "https://archiviodistatoreggioemilia.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Rieti",
+  "city": "Rieti",
+  "region": "Lazio",
+  "index_url": "https://as-ri.cultura.gov.it/",
+  "url_source": "exa"
+ },
+ {
+  "name": "Archivio di Stato di Rimini",
+  "city": "Rimini",
+  "region": "Emilia-Romagna",
+  "index_url": "https://archiviodistatorimini.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Roma",
+  "city": "Roma",
+  "region": "Lazio",
+  "index_url": "https://archiviodistatoroma.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Rovigo",
+  "city": "Rovigo",
+  "region": "Veneto",
+  "index_url": "https://archiviodistatorovigo.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Salerno",
+  "city": "Salerno",
+  "region": "Campania",
+  "index_url": "https://archiviodistatosalerno.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Sassari",
+  "city": "Sassari",
+  "region": "Sardegna",
+  "index_url": "https://archiviodistatosassari.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Savona",
+  "city": "Savona",
+  "region": "Liguria",
+  "index_url": "https://archiviodistatosavona.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Siena",
+  "city": "Siena",
+  "region": "Toscana",
+  "index_url": "https://archiviodistatosiena.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Siracusa",
+  "city": "Siracusa",
+  "region": "Sicilia",
+  "index_url": "https://archiviodistatosiracusa.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Sondrio",
+  "city": "Sondrio",
+  "region": "Lombardia",
+  "index_url": "https://archiviodistatosondrio.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Taranto",
+  "city": "Taranto",
+  "region": "Puglia",
+  "index_url": "https://archiviodistatotaranto.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Teramo",
+  "city": "Teramo",
+  "region": "Abruzzo",
+  "index_url": "https://archiviodistatoteramo.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Terni",
+  "city": "Terni",
+  "region": "Umbria",
+  "index_url": "https://archiviodistatoterni.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Torino",
+  "city": "Torino",
+  "region": "Piemonte",
+  "index_url": "https://archiviodistatotorino.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Trapani",
+  "city": "Trapani",
+  "region": "Sicilia",
+  "index_url": "https://archiviodistatotrapani.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Trento",
+  "city": "Trento",
+  "region": "Trentino-Alto Adige",
+  "index_url": "https://archiviodistatotrento.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Treviso",
+  "city": "Treviso",
+  "region": "Veneto",
+  "index_url": "https://archiviodistatotreviso.beniculturali.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Trieste",
+  "city": "Trieste",
+  "region": "Friuli-Venezia Giulia",
+  "index_url": "https://archiviodistatotrieste.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Udine",
+  "city": "Udine",
+  "region": "Friuli-Venezia Giulia",
+  "index_url": "https://archiviodistatoudine.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Varese",
+  "city": "Varese",
+  "region": "Lombardia",
+  "index_url": "https://archiviodistatovarese.cultura.gov.it/",
+  "url_source": "exa"
+ },
+ {
+  "name": "Archivio di Stato di Venezia",
+  "city": "Venezia",
+  "region": "Veneto",
+  "index_url": "https://archiviodistatovenezia.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Verbania",
+  "city": "Verbania",
+  "region": "Piemonte",
+  "index_url": "https://archiviodistatoverbania.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Vercelli",
+  "city": "Vercelli",
+  "region": "Piemonte",
+  "index_url": "https://archiviodistatovercelli.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Verona",
+  "city": "Verona",
+  "region": "Veneto",
+  "index_url": "https://archiviodistatoverona.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Vibo Valentia",
+  "city": "Vibo Valentia",
+  "region": "Calabria",
+  "index_url": "https://archiviodistato.vibo.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Vicenza",
+  "city": "Vicenza",
+  "region": "Veneto",
+  "index_url": "https://archiviodistatovicenza.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ },
+ {
+  "name": "Archivio di Stato di Viterbo",
+  "city": "Viterbo",
+  "region": "Lazio",
+  "index_url": "https://archiviodistatoviterbo.cultura.gov.it/",
+  "url_source": "dns_pattern"
+ }
+]
