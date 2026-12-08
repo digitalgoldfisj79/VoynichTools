@@ -17,8 +17,8 @@
   "name": "Archivio di Stato di Agrigento",
   "city": "Agrigento",
   "region": "Sicilia",
-  "index_url": "https://archiviodistatoagrigento.beniculturali.it/",
-  "url_source": "dns_pattern"
+  "index_url": "https://asagrigento.cultura.gov.it/",
+  "url_source": "exa (corrected 2026-12-08)"
  },
  {
   "name": "Archivio di Stato di Alessandria",
@@ -59,8 +59,8 @@
   "name": "Archivio di Stato di Avellino",
   "city": "Avellino",
   "region": "Campania",
-  "index_url": "https://asavellino.beniculturali.it/",
-  "url_source": "dns_pattern"
+  "index_url": "https://asavellino.cultura.gov.it/",
+  "url_source": "exa (corrected 2026-12-08)"
  },
  {
   "name": "Archivio di Stato di Bari",
@@ -136,8 +136,8 @@
   "name": "Archivio di Stato di Cagliari",
   "city": "Cagliari",
   "region": "Sardegna",
-  "index_url": "https://www.archiviostatocagliari.org/patrimonio/inventari-on-line",
-  "url_source": "exa"
+  "index_url": "https://archiviostatocagliari.org/patrimonio/",
+  "url_source": "exa (corrected 2026-12-08)"
  },
  {
   "name": "Archivio di Stato di Caltanissetta",
@@ -346,8 +346,8 @@
   "name": "Archivio di Stato di Messina",
   "city": "Messina",
   "region": "Sicilia",
-  "index_url": "https://archiviodistatomessina.beniculturali.it/",
-  "url_source": "dns_pattern"
+  "index_url": "https://asmessina.cultura.gov.it/home",
+  "url_source": "exa (corrected 2026-12-08)"
  },
  {
   "name": "Archivio di Stato di Milano",
@@ -388,8 +388,8 @@
   "name": "Archivio di Stato di Oristano",
   "city": "Oristano",
   "region": "Sardegna",
-  "index_url": "https://archiviodistatooristano.cultura.gov.it/",
-  "url_source": "dns_pattern"
+  "index_url": "https://asor.cultura.gov.it/",
+  "url_source": "exa (corrected 2026-12-08)"
  },
  {
   "name": "Archivio di Stato di Padova",
@@ -402,8 +402,8 @@
   "name": "Archivio di Stato di Palermo",
   "city": "Palermo",
   "region": "Sicilia",
-  "index_url": "https://archiviodistatodipalermo.it/",
-  "url_source": "dns_pattern"
+  "index_url": "https://saassipa.cultura.gov.it/patrimonio-archivistico/strumenti-di-ricerca/",
+  "url_source": "exa (corrected 2026-12-08)"
  },
  {
   "name": "Archivio di Stato di Parma",
@@ -451,8 +451,8 @@
   "name": "Archivio di Stato di Pisa",
   "city": "Pisa",
   "region": "Toscana",
-  "index_url": "https://aspisa.beniculturali.it/",
-  "url_source": "dns_pattern"
+  "index_url": "https://aspisa.cultura.gov.it/contenuto-derivato-dalle-sottopagine/sottopagina-2",
+  "url_source": "exa (corrected 2026-12-08)"
  },
  {
   "name": "Archivio di Stato di Pistoia",
@@ -472,8 +472,8 @@
   "name": "Archivio di Stato di Potenza",
   "city": "Potenza",
   "region": "Basilicata",
-  "index_url": "https://archiviodistatopotenza.beniculturali.it/",
-  "url_source": "dns_pattern"
+  "index_url": "https://archiviodistatodipotenza.cultura.gov.it/",
+  "url_source": "exa (corrected 2026-12-08)"
  },
  {
   "name": "Archivio di Stato di Prato",
@@ -654,8 +654,8 @@
   "name": "Archivio di Stato di Venezia",
   "city": "Venezia",
   "region": "Veneto",
-  "index_url": "https://archiviodistatovenezia.cultura.gov.it/",
-  "url_source": "dns_pattern"
+  "index_url": "https://archiviodistatovenezia.it/patrimonio/versione-testuale-degli-strumenti-di-ricerca/",
+  "url_source": "exa (corrected 2026-12-08)"
  },
  {
   "name": "Archivio di Stato di Verbania",
@@ -682,8 +682,8 @@
   "name": "Archivio di Stato di Vibo Valentia",
   "city": "Vibo Valentia",
   "region": "Calabria",
-  "index_url": "https://archiviodistato.vibo.it/",
-  "url_source": "dns_pattern"
+  "index_url": "https://asvibo.cultura.gov.it/",
+  "url_source": "exa (corrected 2026-12-08)"
  },
  {
   "name": "Archivio di Stato di Vicenza",

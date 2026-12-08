@@ -27,6 +27,17 @@ UA = 'InventoryCipherFinder/1.0 (research; polite crawler; contact via github.co
 KEY = re.compile(r'inventar|strument|ricerca|fondi|fondo|patrimonio|pubblicazion|mezzi|corredo|guida|elenc|indic|repertor|catalog|archivi', re.I)
 SKIP = re.compile(r'\.(jpg|jpeg|png|gif|zip|doc|docx|xls|xlsx|mp4|mp3)$|/(news|eventi|notizie|bandi|amministrazione-trasparente|privacy|contatti)', re.I)
 RATE = 2.822 / 2687
+HEAD_CAP = 400
+ADMIN = re.compile(r'bando|avvis|prova|modul|domanda|regolament|traspar|privacy|curricul|determin|decret|carta[_ -]?dei|organigram|piano[_ -]|relazione[_ -]annual|esam|programm|calendar|orari|tariff|circolar|convenzion|delibera|nomina|graduator|verbale|contratt|fattur|incaric|concorso|selezion|iscrizion|scuola|lezion|dispens|locandin|brochure|depliant|mostra|evento|news|comunicato|vademecum|informativ|codice[_ -]etico|performance|bilancio', re.I)
+INV = re.compile(r'inventar|strument|fondi|fondo|elenc|guida|indic|repertor|regest|catalog|mezzi|corredo|patrimonio', re.I)
+
+
+def kind(url, meta):
+    name = urllib.parse.unquote(url) + ' ' + meta.get('text', '')
+    frm = urllib.parse.urlsplit(meta.get('from', '')).path
+    if ADMIN.search(name) or ADMIN.search(frm):
+        return 'admin'
+    return 'inventory' if (INV.search(frm) or INV.search(name)) else 'other'
 LOW, HIGH = 0.0009, 0.0019
 _last = {}; _lock = threading.Lock()
 
@@ -116,7 +127,11 @@ def head_one(a):
         return None
     done, p = load(a['name'], 'head')
     sizes = dict(done or {})
-    for u in c['pdfs']:
+    todo = sorted(c['pdfs'])
+    if len(todo) > HEAD_CAP:                      # size a fixed random subset; report scales MB up by count
+        random.Random(408).shuffle(todo)
+        todo = todo[:HEAD_CAP]
+    for u in todo:
         if u in sizes:
             continue
         size = None
@@ -147,8 +162,10 @@ def measure(path):
 
 def sample_one(a, k, max_mb):
     sizes, _ = load(a['name'], 'head')
+    c, _ = load(a['name'], 'crawl')
     if not sizes:
         return None
+    sizes = {u: v for u, v in sizes.items() if kind(u, c['pdfs'].get(u, {})) == 'inventory'}
     done, p = load(a['name'], 'sample')
     got = dict(done or {})
     pool = sorted(u for u, s in sizes.items() if s and s <= max_mb * 1e6)
@@ -194,12 +211,19 @@ def report():
     rows, samp_all = [], []
     for a in archives():
         c, _ = load(a['name'], 'crawl'); h, _ = load(a['name'], 'head'); s, _ = load(a['name'], 'sample')
-        sizes = [v for v in (h or {}).values() if v]
+        kinds = {u: kind(u, m) for u, m in (c or {}).get('pdfs', {}).items()}
+        sizes = [v for u, v in (h or {}).items() if v and kinds.get(u) == 'inventory']
+        n_inv = sum(1 for k in kinds.values() if k == 'inventory')
+        scale = n_inv / len(sizes) if sizes and len(h or {}) >= HEAD_CAP else 1.0
+        sizes = [v * scale for v in sizes]
+        other_mb = sum(v for u, v in (h or {}).items() if v and kinds.get(u) == 'other') / 1e6
+        admin_n = sum(1 for k in kinds.values() if k == 'admin')
         ok = [v for v in (s or {}).values() if 'pages' in v]
         samp_all += [(a['name'], v) for v in ok]
         rows.append({'archive': a['name'], 'region': a['region'], 'index_url': a['index_url'],
                      'crawl_pages': (c or {}).get('pages', 0), 'crawl_error': (c or {}).get('error'),
-                     'pdfs_found': len((c or {}).get('pdfs', {})), 'pdfs_sized': len(sizes), 'total_mb': round(sum(sizes) / 1e6, 1),
+                     'pdfs_found': len((c or {}).get('pdfs', {})), 'admin_pdfs_excluded': admin_n, 'other_mb': round(other_mb, 1),
+                     'pdfs_sized': len(sizes), 'total_mb': round(sum(sizes) / 1e6, 1),
                      'sampled': len(ok), 'sample_pages': sum(v['pages'] for v in ok), 'sample_scanned': sum(v['scanned'] for v in ok),
                      'sample_mb': round(sum(v['bytes'] for v in ok) / 1e6, 1)})
     nat_mb = sum(v['bytes'] for _, v in samp_all) / 1e6 or 1
@@ -221,7 +245,9 @@ def report():
         by.setdefault(n, []).append(v)
     for r in rows:
         r['est_scanned_pages'] = round(est(r, by))
+        r['est_scanned_other'] = round(est(dict(r, total_mb=r['other_mb']), by))
     total = sum(r['est_scanned_pages'] for r in rows)
+    other_total = sum(r['est_scanned_other'] for r in rows)
     boots = []
     for _ in range(1000):
         bb = {n: [rng.choice(vs) for _ in vs] for n, vs in by.items()}
@@ -231,20 +257,22 @@ def report():
     with open(OUT / 'per_archive.csv', 'w', newline='') as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     with open(OUT / 'pdfs.csv', 'w', newline='') as fh:
-        w = csv.writer(fh); w.writerow(['archive', 'pdf_url', 'bytes', 'link_text', 'found_on'])
+        w = csv.writer(fh); w.writerow(['archive', 'pdf_url', 'bytes', 'kind', 'link_text', 'found_on'])
         for a in archives():
             c, _ = load(a['name'], 'crawl'); h, _ = load(a['name'], 'head')
             for u, meta in (c or {}).get('pdfs', {}).items():
-                w.writerow([a['name'], u, (h or {}).get(u), meta['text'], meta['from']])
+                w.writerow([a['name'], u, (h or {}).get(u), kind(u, meta), meta['text'], meta['from']])
     reached = sum(1 for r in rows if r['crawl_pages'] > 0)
     lines = [f"# OCR cost estimate, all Archivi di Stato except Florence ({time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())})", '',
              f"- Archives in list: {len(rows)}; index page reached: {reached}; with ≥1 PDF found: {sum(1 for r in rows if r['pdfs_found'])}",
-             f"- PDFs found: {sum(r['pdfs_found'] for r in rows)}; sized: {sum(r['pdfs_sized'] for r in rows)}; total {sum(r['total_mb'] for r in rows):,.0f} MB",
+             f"- PDFs found: {sum(r['pdfs_found'] for r in rows)}; classed as finding-aid/inventory pages: {sum(r['pdfs_sized'] for r in rows)} ({sum(r['total_mb'] for r in rows):,.0f} MB); "
+             f"admin documents excluded: {sum(r['admin_pdfs_excluded'] for r in rows)}; unclassed 'other': {sum(r['other_mb'] for r in rows):,.0f} MB",
              f"- Sampled PDFs: {len(samp_all)} ({sum(v['pages'] for _, v in samp_all):,} pages, {sum(v['scanned'] for _, v in samp_all):,} scanned)",
              f"- National scanned pages per MB (sample): {nat_rate:.2f}",
              f"- **Estimated scanned pages to OCR: {total:,.0f}** (90% bootstrap interval {lo:,.0f}–{hi:,.0f}; sampling only, not crawl coverage)",
              f"- **Cost at measured Florence rate ${RATE:.5f}/page: ${total * RATE:,.0f}** (interval ${lo * RATE:,.0f}–${hi * RATE:,.0f}); "
              f"at bake-off range ${LOW}–${HIGH}/page: ${lo * LOW:,.0f}–${hi * HIGH:,.0f}",
+             f"- If the unclassed 'other' PDFs are added (rate extrapolated, unsampled): +{other_total:,.0f} scanned pages, +${other_total * RATE:,.0f}",
              '', 'Limits: only PDFs linked within --max-pages finding-aid pages of each site are counted; archives whose index page was not reached '
              'contribute 0; inventories published only in SIAS/SAN portals or as HTML are not counted. Scanned-page rate per MB varies a lot between '
              'archives; archives without a sample use the national rate.']

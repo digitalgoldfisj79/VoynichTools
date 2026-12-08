@@ -1,0 +1,101 @@
+archive,region,index_url,crawl_pages,crawl_error,pdfs_found,admin_pdfs_excluded,other_mb,pdfs_sized,total_mb,sampled,sample_pages,sample_scanned,sample_mb,est_scanned_pages,est_scanned_other
+Archivio di Stato dell'Aquila,Abruzzo,https://archiviodistatolaquila.cultura.gov.it/,60,,241,18,0.2,221,760.4,4,72,6,4.0,1143,0
+Archivio di Stato della Spezia,Liguria,https://archiviodistatolaspezia.cultura.gov.it/,13,,15,9,5.4,4,2.0,4,69,0,2.0,0,0
+Archivio di Stato di Agrigento,Sicilia,https://asagrigento.cultura.gov.it/,60,,8,7,1.2,0,0.0,0,0,0,0.0,0,2
+Archivio di Stato di Alessandria,Piemonte,https://archiviodistatoalessandria.cultura.gov.it/,60,,27,2,150.7,23,115.3,4,325,0,73.3,0,0
+Archivio di Stato di Ancona,Marche,https://archiviodistatoancona.cultura.gov.it/,60,,102,11,86.8,84,98.2,4,271,2,24.1,8,7
+Archivio di Stato di Arezzo,Toscana,https://archiviodistatoarezzo.cultura.gov.it/,60,,84,11,0.6,71,58.7,4,122,7,2.2,186,2
+Archivio di Stato di Ascoli Piceno,Marche,https://www.archiviodistatoap.it/,0,URLError: <urlopen error [Errno 104] Connection reset by peer>,0,0,0.0,0,0.0,0,0,0,0.0,0,0
+Archivio di Stato di Asti,Piemonte,https://archiviodistatoasti.cultura.gov.it/,49,,16,16,0.0,0,0.0,0,0,0,0.0,0,0
+Archivio di Stato di Avellino,Campania,https://asavellino.cultura.gov.it/,59,,18,6,0.0,12,402.7,4,323,205,153.3,539,0
+Archivio di Stato di Bari,Puglia,https://archiviodistatodibari.cultura.gov.it/,60,,289,62,16.1,215,184.6,4,63,0,2.5,0,0
+Archivio di Stato di Barletta-Andria-Trani,Puglia,https://archiviodistatobat.cultura.gov.it/,45,,102,46,19.4,35,67.8,4,11,0,0.8,0,0
+Archivio di Stato di Belluno,Veneto,https://archiviodistatobelluno.cultura.gov.it/,8,,1,0,0.0,1,2.0,1,1227,0,2.0,0,0
+Archivio di Stato di Benevento,Campania,https://asbn.cultura.gov.it/,21,,1,1,0.0,0,0.0,0,0,0,0.0,0,0
+Archivio di Stato di Bergamo,Lombardia,https://asbergamo.cultura.gov.it/,60,,220,6,0.0,214,885.0,4,164,3,8.2,322,0
+Archivio di Stato di Biella,Piemonte,https://archiviodistatobiella.cultura.gov.it/,46,,99,10,0.3,88,761.4,4,97,25,28.2,676,0
+Archivio di Stato di Bologna,Emilia-Romagna,https://archiviodistatobologna.it/,60,,322,78,28.7,231,2235.8,4,301,1,5.6,403,5
+Archivio di Stato di Bolzano,Trentino-Alto Adige,https://archiviodistatobolzano.cultura.gov.it/,60,,86,19,0.0,66,380.0,4,126,67,40.9,622,0
+Archivio di Stato di Brescia,Lombardia,https://archiviodistatobrescia.cultura.gov.it/,60,,116,9,96.2,96,571.1,4,302,72,9.0,4545,766
+Archivio di Stato di Brindisi,Puglia,https://archiviodistatobrindisi.cultura.gov.it/,15,,45,7,0.0,38,13.1,4,88,3,1.4,27,0
+Archivio di Stato di Cagliari,Sardegna,https://archiviostatocagliari.org/patrimonio/,60,,0,0,0.0,0,0.0,0,0,0,0.0,0,0
+Archivio di Stato di Caltanissetta,Sicilia,https://ascaltanissetta.cultura.gov.it/,5,,10,0,0.0,10,141.0,4,406,406,89.7,638,0
+Archivio di Stato di Campobasso,Molise,https://archiviodistatocampobasso.cultura.gov.it/,51,,1,1,0.0,0,0.0,0,0,0,0.0,0,0
+Archivio di Stato di Caserta,Campania,https://ascaserta.beniculturali.it/,60,,170,30,25.9,111,292.8,4,1010,6,8.7,202,18
+Archivio di Stato di Catania,Sicilia,https://archiviodistatocatania.cultura.gov.it/,8,,138,15,831.2,10,134.0,4,444,219,57.4,512,3174
+Archivio di Stato di Catanzaro,Calabria,https://archiviodistatocatanzaro.cultura.gov.it/,29,,21,3,0.0,18,45.1,4,1465,3,7.3,19,0
+Archivio di Stato di Chieti,Abruzzo,https://archiviodistatochieti.cultura.gov.it/,60,,134,5,0.9,127,429.4,4,139,0,1.8,0,0
+Archivio di Stato di Como,Lombardia,https://archiviodistatocomo.cultura.gov.it/,8,,4,4,0.0,0,0.0,0,0,0,0.0,0,0
+Archivio di Stato di Cosenza,Calabria,https://archiviodistatocosenza.cultura.gov.it/,60,,43,3,0.0,40,43.4,4,83,0,2.3,0,0
+Archivio di Stato di Cremona,Lombardia,https://archiviodistatocremona.cultura.gov.it/,60,,158,3,182.4,122,255.8,4,173,0,1.9,0,0
+Archivio di Stato di Cuneo,Piemonte,https://archiviodistatocuneo.cultura.gov.it/,0,URLError: <urlopen error Tunnel connection failed: 502 Bad Gateway>,0,0,0.0,0,0.0,0,0,0,0.0,0,0
+Archivio di Stato di Enna,Sicilia,https://archiviodistatoenna.cultura.gov.it/,17,,103,1,0.0,102,114.2,4,499,109,5.2,2392,0
+Archivio di Stato di Fermo,Marche,https://archiviodistatofermo.cultura.gov.it/,40,,74,12,0.0,62,181.8,4,204,0,7.8,0,0
+Archivio di Stato di Ferrara,Emilia-Romagna,https://archiviodistatoferrara.cultura.gov.it/,60,,64,6,58.1,51,32.7,4,141,0,2.1,0,0
+Archivio di Stato di Foggia,Puglia,https://archiviodistatofoggia.cultura.gov.it/,60,,185,9,0.0,175,606.9,4,248,0,1.9,0,0
+Archivio di Stato di Forlì-Cesena,Emilia-Romagna,https://archiviodistato-forlicesena.cultura.gov.it/,60,,2,2,0.0,0,0.0,0,0,0,0.0,0,0
+Archivio di Stato di Frosinone,Lazio,https://archiviodistatofrosinone.cultura.gov.it/,38,,800,19,66.4,773,4528.3,4,211,0,16.8,0,0
+Archivio di Stato di Genova,Liguria,https://archiviodistatogenova.cultura.gov.it/,60,,150,11,6.9,138,662.0,4,743,35,53.3,435,5
+Archivio di Stato di Gorizia,Friuli-Venezia Giulia,https://archiviodistatogorizia.cultura.gov.it/,31,,144,11,0.2,132,45.1,4,54,0,0.2,0,0
+Archivio di Stato di Grosseto,Toscana,https://asgrosseto.cultura.gov.it/,60,,24,13,14.7,1,12.5,1,20,0,12.5,0,0
+Archivio di Stato di Imperia,Liguria,https://archiviodistatoimperia.cultura.gov.it/,8,,74,1,0.0,73,20.0,4,46,1,0.4,46,0
+Archivio di Stato di Isernia,Molise,https://archiviodistatoisernia.cultura.gov.it/,53,,6,5,0.7,0,0.0,0,0,0,0.0,0,1
+Archivio di Stato di Latina,Lazio,https://archiviodistatolatina.cultura.gov.it/,27,,31,0,0.0,31,28.7,4,45,0,2.2,0,0
+Archivio di Stato di Lecce,Puglia,https://archiviodistatolecce.cultura.gov.it/,60,,268,4,0.0,264,402.3,4,238,0,6.6,0,0
+Archivio di Stato di Livorno,Toscana,https://archiviodistatolivorno.cultura.gov.it/,60,,196,30,22.5,127,612.0,4,263,111,31.8,2136,79
+Archivio di Stato di Lucca,Toscana,https://archiviodistatoinlucca.cultura.gov.it/strumenti/inventari-on-line,60,,72,6,121.7,56,850.1,4,187,187,44.8,3547,508
+Archivio di Stato di Macerata,Marche,https://archiviodistatomacerata.cultura.gov.it/,41,,178,2,478.8,79,102.8,4,275,1,5.6,18,86
+Archivio di Stato di Mantova,Lombardia,https://archiviodistatomantova.cultura.gov.it/,60,,26,8,5.5,15,14.3,4,260,1,7.6,2,1
+Archivio di Stato di Massa,Toscana,https://archiviodistato.massa.it/,0,URLError: <urlopen error [Errno 104] Connection reset by peer>,0,0,0.0,0,0.0,0,0,0,0.0,0,0
+Archivio di Stato di Matera,Basilicata,https://archiviodistatomatera.cultura.gov.it/,22,,19,0,0.0,19,24.5,4,387,1,5.6,4,0
+Archivio di Stato di Messina,Sicilia,https://asmessina.cultura.gov.it/home,40,,109,7,0.0,102,248.1,4,342,0,16.9,0,0
+Archivio di Stato di Milano,Lombardia,https://archiviodistatomilano.cultura.gov.it/patrimonio/fondi-e-inventari,60,,621,32,3.8,576,1589.0,4,355,301,10.7,44549,107
+Archivio di Stato di Modena,Emilia-Romagna,https://asmo.cultura.gov.it/patrimonio/strumenti-di-ricerca,60,,283,48,105.1,210,453.1,4,171,13,4.5,1313,305
+Archivio di Stato di Napoli,Campania,https://archiviodistatonapoli.cultura.gov.it/,14,,11,11,0.0,0,0.0,0,0,0,0.0,0,0
+Archivio di Stato di Novara,Piemonte,https://archiviodistatonovara.cultura.gov.it/,60,,21,1,0.0,20,122.7,4,576,3,23.4,16,0
+Archivio di Stato di Nuoro,Sardegna,https://archiviodistatodinuoro.cultura.gov.it/,11,,4,4,0.0,0,0.0,0,0,0,0.0,0,0
+Archivio di Stato di Oristano,Sardegna,https://asor.cultura.gov.it/,21,,2008,11,0.0,392,2269.2,4,39,39,6.7,13158,0
+Archivio di Stato di Padova,Veneto,https://aspd.cultura.gov.it/indici/,18,,146,4,127.6,3,35.1,3,493,39,35.1,39,142
+Archivio di Stato di Palermo,Sicilia,https://saassipa.cultura.gov.it/patrimonio-archivistico/strumenti-di-ricerca/,60,,417,62,74.3,311,1342.5,4,436,1,3.6,372,21
+Archivio di Stato di Parma,Emilia-Romagna,https://archiviodistatoparma.cultura.gov.it/,48,,145,0,0.0,145,348.1,4,232,0,3.7,0,0
+Archivio di Stato di Pavia,Lombardia,https://archiviodistatopavia.cultura.gov.it/,41,,110,1,0.0,109,167.9,4,18,1,0.8,207,0
+Archivio di Stato di Perugia,Umbria,https://archiviodistatoperugia.cultura.gov.it/,60,,482,46,208.9,434,2166.8,4,213,0,43.3,0,0
+Archivio di Stato di Pesaro Urbino,Marche,https://aspesaro.cultura.gov.it/,60,,10,6,3.0,1,0.2,1,3,3,0.2,2,37
+Archivio di Stato di Pescara,Abruzzo,https://archiviodistatopescara.cultura.gov.it/,60,,51,9,0.0,42,212.2,4,112,105,45.9,485,0
+Archivio di Stato di Piacenza,Emilia-Romagna,https://archiviodistatopiacenza.cultura.gov.it/,60,,157,95,0.2,61,56.8,4,15,1,1.2,47,0
+Archivio di Stato di Pisa,Toscana,https://aspisa.cultura.gov.it/contenuto-derivato-dalle-sottopagine/sottopagina-2,6,,125,2,54.5,114,240.2,4,65,22,8.7,609,138
+Archivio di Stato di Pistoia,Toscana,https://archiviodistatopistoia.cultura.gov.it/,46,,167,3,0.0,164,171.4,4,47,17,1.3,2290,0
+Archivio di Stato di Pordenone,Friuli-Venezia Giulia,https://archiviodistatopordenone.cultura.gov.it/,60,,84,36,0.0,48,316.1,4,1153,0,3.8,0,0
+Archivio di Stato di Potenza,Basilicata,https://archiviodistatodipotenza.cultura.gov.it/,17,,4,3,0.0,1,0.5,1,2,0,0.5,0,0
+Archivio di Stato di Prato,Toscana,https://archiviodistatoprato.cultura.gov.it/,60,,54,5,10.8,47,57.4,4,302,0,4.4,0,0
+Archivio di Stato di Ragusa,Sicilia,https://asragusa.cultura.gov.it/,14,,0,0,0.0,0,0.0,0,0,0,0.0,0,0
+Archivio di Stato di Ravenna,Emilia-Romagna,https://archiviodistatoravenna.cultura.gov.it/,60,,44,9,0.4,33,36.2,4,261,1,2.7,14,0
+Archivio di Stato di Reggio Calabria,Calabria,https://archiviodistatoreggiocalabria.cultura.gov.it/,0,URLError: <urlopen error [Errno 104] Connection reset by peer>,0,0,0.0,0,0.0,0,0,0,0.0,0,0
+Archivio di Stato di Reggio Emilia,Emilia-Romagna,https://archiviodistatoreggioemilia.cultura.gov.it/,37,,208,6,0.0,202,51.0,4,75,60,13.8,221,0
+Archivio di Stato di Rieti,Lazio,https://as-ri.cultura.gov.it/,60,,7,3,3.9,3,18.4,3,829,12,18.4,12,3
+Archivio di Stato di Rimini,Emilia-Romagna,https://archiviodistatorimini.cultura.gov.it/,60,,47,12,0.1,34,44.9,4,302,4,4.3,42,0
+Archivio di Stato di Roma,Lazio,https://archiviodistatoroma.cultura.gov.it/,40,,29,27,0.2,1,0.2,1,10,0,0.2,0,0
+Archivio di Stato di Rovigo,Veneto,https://archiviodistatorovigo.cultura.gov.it/,60,,33,13,0.0,20,38.7,4,408,32,11.3,110,0
+Archivio di Stato di Salerno,Campania,https://archiviodistatosalerno.cultura.gov.it/,43,,169,18,210.6,135,650.5,4,411,99,99.4,648,210
+Archivio di Stato di Sassari,Sardegna,https://archiviodistatosassari.cultura.gov.it/,13,,2,1,0.0,1,4.2,1,26,1,4.2,1,0
+Archivio di Stato di Savona,Liguria,https://archiviodistatosavona.cultura.gov.it/,10,,27,0,0.0,27,30.5,4,420,0,3.1,0,0
+Archivio di Stato di Siena,Toscana,https://archiviodistatosiena.cultura.gov.it/,60,,249,4,0.0,244,637.6,4,45,3,1.0,1861,0
+Archivio di Stato di Siracusa,Sicilia,https://archiviodistatosiracusa.cultura.gov.it/,57,,119,5,0.0,114,1258.1,4,198,198,46.5,5356,0
+Archivio di Stato di Sondrio,Lombardia,https://archiviodistatosondrio.cultura.gov.it/,42,,64,6,44.1,55,112.7,4,363,1,3.1,36,14
+Archivio di Stato di Taranto,Puglia,https://archiviodistatotaranto.cultura.gov.it/,60,,60,1,0.3,55,504.8,4,141,7,33.0,107,0
+Archivio di Stato di Teramo,Abruzzo,https://archiviodistatoteramo.cultura.gov.it/,60,,168,3,0.0,165,625.5,4,780,1,10.3,61,0
+Archivio di Stato di Terni,Umbria,https://archiviodistatoterni.cultura.gov.it/,0,URLError: <urlopen error [Errno 104] Connection reset by peer>,0,0,0.0,0,0.0,0,0,0,0.0,0,0
+Archivio di Stato di Torino,Piemonte,https://archiviodistatotorino.cultura.gov.it/,60,,54,7,180.4,26,46.3,4,16,9,4.8,87,340
+Archivio di Stato di Trapani,Sicilia,https://archiviodistatotrapani.cultura.gov.it/,10,,77,2,21.8,62,150.4,4,13,0,1.0,0,0
+Archivio di Stato di Trento,Trentino-Alto Adige,https://archiviodistatotrento.cultura.gov.it/,12,,14,1,0.0,13,2.0,4,4,0,0.4,0,0
+Archivio di Stato di Treviso,Veneto,https://archiviodistatotreviso.beniculturali.it/,10,,25,3,0.0,22,148.4,4,1063,129,22.9,835,0
+Archivio di Stato di Trieste,Friuli-Venezia Giulia,https://archiviodistatotrieste.it/,60,,187,13,0.6,167,249.4,4,1150,3,37.6,20,0
+Archivio di Stato di Udine,Friuli-Venezia Giulia,https://archiviodistatoudine.cultura.gov.it/,18,,99,2,4.1,92,218.9,4,132,0,23.5,0,0
+Archivio di Stato di Varese,Lombardia,https://archiviodistatovarese.cultura.gov.it/,0,URLError: <urlopen error Tunnel connection failed: 502 Bad Gateway>,0,0,0.0,0,0.0,0,0,0,0.0,0,0
+Archivio di Stato di Venezia,Veneto,https://archiviodistatovenezia.it/patrimonio/versione-testuale-degli-strumenti-di-ricerca/,0,URLError: <urlopen error [Errno 104] Connection reset by peer>,0,0,0.0,0,0.0,0,0,0,0.0,0,0
+Archivio di Stato di Verbania,Piemonte,https://archiviodistatoverbania.cultura.gov.it/,5,,6,1,0.7,4,4.7,4,488,0,4.7,0,0
+Archivio di Stato di Vercelli,Piemonte,https://archiviodistatovercelli.cultura.gov.it/,1,,0,0,0.0,0,0.0,0,0,0,0.0,0,0
+Archivio di Stato di Verona,Veneto,https://archiviodistatoverona.cultura.gov.it/,17,,59,2,69.0,15,9.9,4,208,0,2.7,0,0
+Archivio di Stato di Vibo Valentia,Calabria,https://asvibo.cultura.gov.it/,4,,8,0,0.0,8,3.0,4,108,0,1.4,0,0
+Archivio di Stato di Vicenza,Veneto,https://archiviodistatovicenza.cultura.gov.it/,60,,2,0,0.0,2,0.3,2,15,2,0.3,2,0
+Archivio di Stato di Viterbo,Lazio,https://archiviodistatoviterbo.cultura.gov.it/,60,,161,26,428.9,106,192.9,4,553,3,2.4,241,535
