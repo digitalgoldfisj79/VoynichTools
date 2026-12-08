@@ -147,8 +147,8 @@ def register_all():
         if r['pdf_url'] not in reg:
             by_arch[r['archive']].append(r)
     for arch, items in by_arch.items():
-        for i in range(0, len(items), 1000):
-            chunk = [{'pdf_url': r['pdf_url'], 'file_size': int(r['bytes']) if r['bytes'] not in ('', 'None') else None} for r in items[i:i + 1000]]
+        for i in range(0, len(items), 25):  # small chunks: the server reads rows back by URL list, which overflows on long lists
+            chunk = [{'pdf_url': r['pdf_url'], 'file_size': int(r['bytes']) if r['bytes'] not in ('', 'None') else None} for r in items[i:i + 25]]
             try:
                 out = api('register_inventories', {'archive_name': arch, 'items': chunk})
             except Exception as e:
@@ -167,12 +167,14 @@ def main():
     ap.add_argument('--backend', choices=['claude', 'openrouter'], default='claude')
     ap.add_argument('--archive', help='only this archive (exact name), e.g. for a test')
     ap.add_argument('--max-pdfs', type=int)
+    ap.add_argument('--only-url', help='process just this PDF (testing)')
     a = ap.parse_args()
     ask = ask_claude if a.backend == 'claude' else ask_openrouter
     t0 = time.time(); stop_at = t0 + a.hours * 3600 - 25 * 60    # stop starting new PDFs 25 min before the end
     reg = register_all()
     todo = [{'id': v['id'], 'pdf_url': u, 'archive': v['archive']} for u, v in reg.items() if v['status'] != 'done'
-            and not (STATE / 'done' / v['id']).exists() and (not a.archive or v['archive'] == a.archive)]
+            and not (STATE / 'done' / v['id']).exists() and (not a.archive or v['archive'] == a.archive)
+            and (not a.only_url or u == a.only_url)]
     random.Random(408).shuffle(todo)
     if a.max_pdfs:
         todo = todo[:a.max_pdfs]
