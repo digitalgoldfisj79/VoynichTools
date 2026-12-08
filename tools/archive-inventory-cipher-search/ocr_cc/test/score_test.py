@@ -2,7 +2,7 @@
 """Score a Claude Code OCR run on the 20 test pages (pre-registered 2026-12-08, see RESULTS).
 Run first:  python3 ../ocr_claude_code.py --images pages --out out --workers 4
 Then:       python3 score_test.py
-Pass = cipher forms 9/9, 0 false forms on tn pages, 0 editorial brackets, handwritten mean overlap >= 0.80."""
+Pass = cipher forms 9/9, 0 false forms on tn pages, 0 brackets other than [?] (2026-12-08 fix: any bracket counts, not just ones matching a word list), handwritten mean overlap >= 0.80."""
 import json, re
 from collections import Counter
 from pathlib import Path
@@ -10,6 +10,7 @@ H = Path(__file__).parent
 gold = json.load(open(H / 'gold.json')); ref = json.load(open(H / 'reference.json'))
 CIPH = re.compile(r'[a-zà-ÿ]*(?:[cz]h?[iy]f{1,2}e?r|crittogra)[a-zà-ÿ]*'); STOP = re.compile(r'(?:lu|cro|cru|pa|vo)cifer|mazzifer')
 ED = re.compile(r'annot|nota|margin|illeg|timbro|firma|cancell|aggiunt|interlin|stamp|sic\b', re.I); TOK = re.compile(r'[a-zà-ÿ]{4,}')
+SRC = {pid: set(re.findall(r'\[([^\]]*)\]', r['api_haiku_text'])) for pid, r in ref.items()}  # brackets printed in the source itself
 hit = tot = false = 0; ed = []; ov = []; toks = []; missing = []
 for pid, r in sorted(ref.items()):
     f = H / 'out' / 'images' / f'{pid}.json'
@@ -18,7 +19,7 @@ for pid, r in sorted(ref.items()):
     j = json.load(open(f)); s = j['text']; low = s.lower(); u = j.get('usage') or {}
     toks.append(u.get('input_tokens', 0) + u.get('cache_read_input_tokens', 0) + u.get('cache_creation_input_tokens', 0) + u.get('output_tokens', 0))
     forms = Counter(m for m in CIPH.findall(low) if not STOP.search(m))
-    ed += [(pid, b) for b in re.findall(r'\[([^\]]*)\]', s) if b.strip() != '?' and ED.search(b)]
+    ed += [(pid, b) for b in re.findall(r'\[([^\]]*)\]', s) if b.strip() != '?' and b.strip() not in SRC.get(pid, set())]
     if pid in gold:
         g = gold[pid]
         if g:
