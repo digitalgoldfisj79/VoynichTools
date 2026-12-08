@@ -1,0 +1,44 @@
+{
+ "pdfs_done": 957,
+ "text_pages": 60239,
+ "bytes": 3164250254,
+ "ocr_pages": 8060,
+ "tokens": 54232013,
+ "retries": 198,
+ "flagged": 106,
+ "source_bracket_pages": 246,
+ "failures": [
+  {
+   "pdf_url": "https://saassipa.cultura.gov.it/wp-content/uploads/2021/02/28-A-Commenda-della-Magione.-Processi-di-nobilta%CC%80_compressed.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201585-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%2010163.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://archiviodistatocremona.cultura.gov.it/sites/default/files/pdf-fondi-archivio/Sacro%20Monte%20di%20Piet%C3%A0%20di%20Crema.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "http://www.archivi.beniculturali.it/dga/uploads/documents/FuoriCollana/Pfc_repertorio.pdf",
+   "error": "AttributeError: 'NoneType' object has no attribute 'group'"
+  },
+  {
+   "pdf_url": "https://saassipa.cultura.gov.it/wp-content/uploads/2020/06/189-Colonna-di-Cesaro%CC%80.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  }
+ ],
+ "left": 8596,
+ "minutes": 167.5,
+ "tokens_per_ocr_page": 6729,
+ "backend": "claude",
+ "skipped_hosts": [
+  "archiviodistato.provincia.padova.it"
+ ],
+ "stopped": null
+}
