@@ -35,3 +35,22 @@
 - Handwritten pages unstable between runs (shared words 67–68% on hw01, hw08). Overlap measures agreement with another model run, not accuracy; no human transcription of the handwritten pages exists.
 - Scorer fixed: every bracket except [?] now counts unless the same bracket appears in the source text.
 - Tokens: CLI route ~7k/page vs ~92–101k/page for single-page subagents (≈14× less).
+
+## 2026-12-08 12:10 UTC — PRE-REGISTRATION: accuracy check of the production CLI route on batch PDFs (QC1)
+- Why: the 5-hour batch (claude-haiku-5-5 via `claude -p`) has only been checked indirectly (token counts, bracket content, blank-page ink). No accuracy check exists on production PDFs.
+- T1 (typed, independent reference): random text-layer pages from PDFs completed in this batch, re-OCR'd from the rendered image with the batch's exact settings (ocr_claude_code.ask, 2000 px JPEG q85). Reference = the PDF's own text layer. Seed 20261208; ≤2 pages per PDF; pages with ≥400 non-space text-layer chars.
+  Strata: (a) scanned page with an OCR text layer (page carries a full-page image) — the realistic case, but the reference is itself OCR, so disagreement is an upper bound on Haiku error; (b) born-digital page (no full-page image) — clean reference, easier than real scans. Target 20 (a) + 10 (b); report the n actually found.
+  Metric: word-F1 on multisets of lowercased tokens of ≥4 letters (as bd word-F1 above); also word recall. Null: F1 between a page's OCR and the text layer of a different page of the same PDF (mean ± sd).
+  CONFIRM (adequate for keyword search on typed pages): median word-F1 (a) ≥ 0.90 AND (b) ≥ 0.95 AND no page with summary/commentary instead of text.
+  FALSIFY: median (a) < 0.80 OR (b) < 0.90 OR any summary/commentary page. In between = inconclusive.
+- V1 (scanned/handwritten, no reference exists): 12 random batch OCR pages with ink > 0.2% (1 per inventory), image beside transcription, for Ed to judge by eye. No Claude-judged accuracy (same model family as Haiku → not independent).
+
+## 2026-12-08 12:30 UTC — RESULT: QC1-T1 (typed pages, text layer as reference) vs pre-registration
+- Sample (qc/qc1_sample.py, seed 20261208, 80 batch PDFs ≤40 MB scanned): stratum (b) born-digital n=10 (target 10); stratum (a) scanned page with OCR layer n=6 only (target 20 — such pages are rare in the done PDFs). OCR by qc/qc1_t1.py with the batch's exact call (claude-haiku-5-5, 2000 px JPEG).
+- (b) born-digital: median word-F1 **1.000** (min 0.947; 7/10 pages exactly 1.000) vs mismatched-page null 0.224 ± 0.052 (n=9) → ~15 null sd above chance. Meets CONFIRM side (≥ 0.95).
+- (a) scanned + OCR layer: median word-F1 **0.617** (0.307–0.998) vs null 0.098 ± 0.065. By the pre-registered rule (< 0.80) this is **FALSIFY**.
+  Post-hoc inspection (NOT pre-registered, weigh accordingly): on the two worst pages the reference text layer is the broken one — deb0d531 p2 layer "SEAENAZI Bia … STANGAXONEZ" vs Haiku "SERENASI Bruno … STANGARONE Luigi"; b54b06cc p5 layer "Sono f2 buate dl proeessi eivi}l" vs Haiku "Sono 52 buste di processi civili". Claude viewed deb0d531 p2 (not independent): Haiku is right on most names but misreads faded capitals — "LONTICHIARI"/"LONTEFIASCONE" for MONTICHIARI/MONTEFIASCONE (M→L), "SHORTEMIONI" uncertain.
+  So: with an old-OCR reference **the metric does not resolve Haiku accuracy on scanned typescript**. The stratum stays unresolved; it is not a pass.
+- Commentary/summary: 0/16 pages. Two non-[?] brackets ([1959], [Relazioni morali e finanziarie – rendiconti]) are printed in the source text layer.
+- Verdict: typed born-digital pages — CONFIRM (n=10). Scanned typescript — pre-registered FALSIFY, attributed post hoc to the reference; needs an eye-checked gold set (not old OCR) to settle. Letter-level errors on faded capitals are real (place names); matters for name search, less for cipher terms (untested here).
+- P(survives 60d): "Haiku CLI transcribes born-digital inventory pages with word-F1 ≥ 0.95" = 85%; "Haiku is adequate for keyword search on faded scanned typescript" = 55% (untested against a clean reference).
