@@ -13,7 +13,7 @@ Resumable at every level: registered inventories are cached in state/registered.
 state/pages/<inventory_id>/<page>.json before upload; PDFs marked done in the app are skipped.
 Each run writes state/runs/<UTC time>.json with pages done, tokens, flags, failures and what is left.
 """
-import argparse, base64, collections, concurrent.futures as cf, csv, json, os, random, re, subprocess, sys, tempfile, threading, time
+import argparse, base64, collections, concurrent.futures as cf, csv, json, os, random, re, signal, subprocess, sys, tempfile, threading, time
 import urllib.parse, urllib.request
 from pathlib import Path
 
@@ -107,6 +107,8 @@ def ocr_page(ask, pdf, page, inv_id):
 
 
 def download(url, dst):
+    # Some list URLs carry raw spaces or non-ASCII letters; percent-encode them (existing %XX escapes are kept).
+    url = urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%~")
     req = urllib.request.Request(url, headers={'User-Agent': UA})
     with urllib.request.urlopen(req, timeout=300) as r, open(dst, 'wb') as fh:
         n = 0
@@ -192,6 +194,8 @@ def main():
     ap.add_argument('--archive', help='only this archive (exact name), e.g. for a test')
     ap.add_argument('--max-pdfs', type=int)
     ap.add_argument('--only-url', help='process just this PDF (testing)')
+    ap.add_argument('--skip-host', action='append', default=[], help='leave PDFs on this host queued (repeatable), '
+                    'e.g. a site that refuses downloads')
     a = ap.parse_args()
     per_pdf = a.per_pdf or a.workers
     ask = ask_claude if a.backend == 'claude' else ask_openrouter
@@ -199,12 +203,26 @@ def main():
     reg = register_all()
     todo = [{'id': v['id'], 'pdf_url': u, 'archive': v['archive']} for u, v in reg.items() if v['status'] != 'done'
             and not (STATE / 'done' / v['id']).exists() and (not a.archive or v['archive'] == a.archive)
-            and (not a.only_url or u == a.only_url)]
+            and (not a.only_url or u == a.only_url) and urllib.parse.urlsplit(u).netloc not in a.skip_host]
     random.Random(408).shuffle(todo)
     if a.max_pdfs:
         todo = todo[:a.max_pdfs]
     print(f'{len(todo)} PDFs to do; stop starting new ones at {time.strftime("%H:%M", time.localtime(stop_at))}', flush=True)
     busy_hosts, failures = set(), []
+
+    def write_summary(stopped=None):
+        summary = dict(STATS, failures=failures, left=len(todo), minutes=round((time.time() - t0) / 60, 1),
+                       tokens_per_ocr_page=round(STATS['tokens'] / STATS['ocr_pages']) if STATS['ocr_pages'] else None,
+                       backend=a.backend, skipped_hosts=a.skip_host, stopped=stopped)
+        out = STATE / 'runs' / (time.strftime('%Y%m%dT%H%MZ', time.gmtime()) + '.json')
+        out.write_text(json.dumps(summary, indent=1))
+        return summary, out
+
+    def on_term(signum, frame):  # a stopped run still leaves its summary (in-flight PDFs are not counted as failed)
+        _, out = write_summary(stopped=signal.Signals(signum).name)
+        print(f'stopped by {signal.Signals(signum).name}; summary -> {out}', flush=True)
+        os._exit(0)
+    signal.signal(signal.SIGTERM, on_term)
     (STATE / 'done').mkdir(exist_ok=True)
     with cf.ThreadPoolExecutor(a.workers) as ocr_pool, cf.ThreadPoolExecutor(a.dl_workers) as pdf_pool:
         running = {}
@@ -233,10 +251,7 @@ def main():
                   f"tokens {STATS['tokens']:,} | flagged {STATS['flagged']} | src-bracket {STATS['source_bracket_pages']} | failed {len(failures)} | left {len(todo)}", flush=True)
             if time.time() >= stop_at and not running:
                 break
-    summary = dict(STATS, failures=failures, left=len(todo), minutes=round((time.time() - t0) / 60, 1),
-                   tokens_per_ocr_page=round(STATS['tokens'] / STATS['ocr_pages']) if STATS['ocr_pages'] else None, backend=a.backend)
-    out = STATE / 'runs' / (time.strftime('%Y%m%dT%H%MZ', time.gmtime()) + '.json')
-    out.write_text(json.dumps(summary, indent=1))
+    summary, out = write_summary()
     print(json.dumps({k: v for k, v in summary.items() if k != 'failures'}), f'\nfailures: {len(failures)}  -> {out}')
 
 
