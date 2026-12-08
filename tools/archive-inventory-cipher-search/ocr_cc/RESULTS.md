@@ -54,3 +54,19 @@
 - Commentary/summary: 0/16 pages. Two non-[?] brackets ([1959], [Relazioni morali e finanziarie – rendiconti]) are printed in the source text layer.
 - Verdict: typed born-digital pages — CONFIRM (n=10). Scanned typescript — pre-registered FALSIFY, attributed post hoc to the reference; needs an eye-checked gold set (not old OCR) to settle. Letter-level errors on faded capitals are real (place names); matters for name search, less for cipher terms (untested here).
 - P(survives 60d): "Haiku CLI transcribes born-digital inventory pages with word-F1 ≥ 0.95" = 85%; "Haiku is adequate for keyword search on faded scanned typescript" = 55% (untested against a clean reference).
+
+## 2026-12-08 17:10 UTC — PRE-REGISTRATION: blank-page skip before OCR (BLANK1)
+- Why: ~17% of OCR calls in batch 1 went to pages Haiku called blank; in the 4 biggest such inventories all 1,368 were verified ink-free (30 dpi, <0.2% dark pixels).
+- Measure: ink = share of pixels darker than a cut-off on the production render (2000 px JPEG q85) downsampled to long side 350 px. Labels come from the cached Haiku output: TEXT = ≥20 words of ≥3 letters and no blank/refusal phrase; BLANK = short output with a blank/refusal phrase or only [?] marks. Pages: every cached OCR page of ~30 random batch PDFs ≤40 MB (≤40 pages per PDF) plus the 4 blank-heavy inventories.
+- DEPLOY (CONFIRM) if a threshold t exists with: 0 TEXT pages below t, t ≤ half the lowest TEXT ink (safety margin ×2), and ≥ 80% of BLANK pages below t.
+- DO NOT DEPLOY (FALSIFY) if any TEXT page has ink below the 80th percentile of BLANK ink (classes overlap), or the margin cannot be met.
+- Skipped pages are still uploaded (empty text, model "skipped: blank page (ink …)") so they stay auditable and re-OCR-able.
+
+## 2026-12-08 17:20 UTC — RESULT: BLANK1 vs pre-registration → DEPLOY
+- qc/blank1_calibrate.py: 609 cached OCR pages from 35 batch PDFs (5 blank-heavy + 30 random ≤40 MB, ≤40 pages each), production render, ink measured at three dark cut-offs. Labelled TEXT 281, BLANK 212 (rest unlabelled).
+- Cut-off 128: lowest TEXT ink 0.00000 — real light-grey type (62a042c0 p1, printed table of contents) has no pixel darker than 128 → a 128-based skip would drop real text. Rejected. Same problem at 160.
+- Cut-off 200: lowest TEXT ink 0.00012, t = half = 0.00006; BLANK below t 82.1% (≥ 80%); TEXT below t 0; TEXT below BLANK p80 0 → meets every DEPLOY criterion.
+- Boundary check (post hoc, does not change t): the lowest "TEXT" page (e92202cd p406, 0.00012) is Haiku describing an empty drawn table — a labelling error; the lowest real text is 0.0066 (≈100× t). The highest-ink BLANK page is a photograph with no text (correct). t was kept as pre-registered, not loosened.
+- Deployed in run_batch.py (BLANK_CUT 200, BLANK_INK 0.00006, --blank-ink to change/0 to disable). Skipped pages are uploaded with empty text and model "skipped: blank page (ink …)". Tested on real pages: verified blank skipped (0 calls); faint type 0.0066, typed page 0.0078 and drawn empty table 0.000115 all still OCR'd.
+- Expected saving (unverified at corpus scale): ~82% of blank pages; blank pages were ~17% of OCR calls in batch 1 → roughly 14% fewer OCR calls.
+- P(survives 60d) that the skip loses no real text at t = 0.00006 = 90% (n=281 text pages; very faint pencil not specifically sampled).

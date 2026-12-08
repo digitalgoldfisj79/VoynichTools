@@ -30,6 +30,19 @@ COMMENTARY = re.compile(r'annot|nota|margin|illeg|timbro|firma|cancell|aggiunt|i
                         r'\briga|\bpage\b|pagina|\btext\b|\bword|unclear|crossed|blank|written|seal|sigill|stemm|riferim|'
                         r'number|\b(?:the|of|and|no|not|with|see)\b', re.I)
 MAX_TRIES = 2
+# Blank-page skip (RESULTS.md, BLANK1, 2026-12-08): share of pixels darker than 200 on the render shrunk to 350 px.
+# Real faint type measured >= 0.0066; t = 0.00006 (~5 dark pixels) skipped 82% of pages Haiku called blank and 0 text pages.
+BLANK_CUT, BLANK_INK = 200, 0.00006
+
+
+def ink(jpeg):
+    try:
+        from PIL import Image
+        import io
+        im = Image.open(io.BytesIO(jpeg)).convert('L'); im.thumbnail((350, 350))
+        h = im.histogram(); return sum(h[:BLANK_CUT]) / sum(h)
+    except Exception:  # no Pillow or unreadable image: never skip
+        return 1.0
 
 
 def commentary(text):
@@ -85,6 +98,15 @@ def ocr_page(ask, pdf, page, inv_id):
         subprocess.run(['pdftoppm', '-f', str(page), '-l', str(page), '-scale-to', '2000', '-jpeg', '-jpegopt', 'quality=85',
                         '-singlefile', pdf, str(stem)], check=True, capture_output=True, timeout=300)
         jpeg = stem.with_suffix('.jpg').read_bytes()
+    k = ink(jpeg)
+    if k < BLANK_INK:  # no OCR call: upload an empty page that says why, so it stays auditable
+        res = {'text': '', 'model': f'skipped: blank page (ink {k:.6f})', 'usage': None, 'flag': None, 'source_brackets': 0,
+               'tries': 0, 'tokens': 0, 'ink': k, 'skipped': 'blank'}
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(res, ensure_ascii=False))
+        with LOCK:
+            STATS['blank_skipped'] += 1
+        return res
     res, tries, used = None, 0, 0
     while tries < MAX_TRIES:
         tries += 1
@@ -94,7 +116,7 @@ def ocr_page(ask, pdf, page, inv_id):
             break
     res['flag'] = 'stray_bracket' if commentary(res['text']) else None
     res['source_brackets'] = len(BAD_BRACKET.findall(res['text'])) - len(commentary(res['text']))
-    res['tries'] = tries; res['tokens'] = used
+    res['tries'] = tries; res['tokens'] = used; res['ink'] = k
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(res, ensure_ascii=False))
     with LOCK:
@@ -149,8 +171,8 @@ def process(inv, ocr_pool, ask, stop_at, per_pdf):
             fin, _ = cf.wait(futs, return_when=cf.FIRST_COMPLETED)
             for f in fin:
                 page = futs.pop(f); r = f.result()
-                done_pages.append({'page_no': page, 'text': r['text'], 'source': 'ocr',
-                                   'model': (r.get('model') or 'haiku') + (' [flag: stray bracket]' if r.get('flag') else '')})
+                model = r.get('model') if r.get('skipped') else (r.get('model') or 'haiku') + (' [flag: stray bracket]' if r.get('flag') else '')
+                done_pages.append({'page_no': page, 'text': r['text'], 'source': 'ocr', 'model': model})
                 nxt = next(it, None)
                 if nxt is not None:
                     futs[ocr_pool.submit(ocr_page, ask, pdf, nxt, inv_id)] = nxt
@@ -185,6 +207,7 @@ def register_all():
 
 
 def main():
+    global BLANK_INK
     ap = argparse.ArgumentParser()
     ap.add_argument('--hours', type=float, default=5)
     ap.add_argument('--workers', type=int, default=8, help='parallel OCR calls')
@@ -194,10 +217,12 @@ def main():
     ap.add_argument('--archive', help='only this archive (exact name), e.g. for a test')
     ap.add_argument('--max-pdfs', type=int)
     ap.add_argument('--only-url', help='process just this PDF (testing)')
+    ap.add_argument('--blank-ink', type=float, default=BLANK_INK, help='skip OCR below this ink share (0 = never skip)')
     ap.add_argument('--skip-host', action='append', default=[], help='leave PDFs on this host queued (repeatable), '
                     'e.g. a site that refuses downloads')
     a = ap.parse_args()
     per_pdf = a.per_pdf or a.workers
+    BLANK_INK = a.blank_ink
     ask = ask_claude if a.backend == 'claude' else ask_openrouter
     t0 = time.time(); stop_at = t0 + a.hours * 3600 - 25 * 60    # stop starting new PDFs 25 min before the end
     reg = register_all()
@@ -248,7 +273,7 @@ def main():
                         pass
             el = (time.time() - t0) / 60
             print(f"[{el:5.1f} min] pdfs {STATS['pdfs_done']} | ocr pages {STATS['ocr_pages']} | text pages {STATS['text_pages']} | "
-                  f"tokens {STATS['tokens']:,} | flagged {STATS['flagged']} | src-bracket {STATS['source_bracket_pages']} | failed {len(failures)} | left {len(todo)}", flush=True)
+                  f"tokens {STATS['tokens']:,} | flagged {STATS['flagged']} | src-bracket {STATS['source_bracket_pages']} | blank-skip {STATS['blank_skipped']} | failed {len(failures)} | left {len(todo)}", flush=True)
             if time.time() >= stop_at and not running:
                 break
     summary, out = write_summary()
