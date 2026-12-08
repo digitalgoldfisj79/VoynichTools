@@ -70,3 +70,14 @@
 - Deployed in run_batch.py (BLANK_CUT 200, BLANK_INK 0.00006, --blank-ink to change/0 to disable). Skipped pages are uploaded with empty text and model "skipped: blank page (ink …)". Tested on real pages: verified blank skipped (0 calls); faint type 0.0066, typed page 0.0078 and drawn empty table 0.000115 all still OCR'd.
 - Expected saving (unverified at corpus scale): ~82% of blank pages; blank pages were ~17% of OCR calls in batch 1 → roughly 14% fewer OCR calls.
 - P(survives 60d) that the skip loses no real text at t = 0.00006 = 90% (n=281 text pages; very faint pencil not specifically sampled).
+
+## 2026-12-08 18:00 UTC — PRE-REGISTRATION: CIPHER1 — model judging of keyword hits (genuine cipher reference or not)
+- Candidates: every match of cipher_scan.py's pattern ([cz]h?[iy]f{1,2}e?r | crittogra, inside words, minus lucifer/crocifer/crucifer/pacifer/vocifer/mazzifer) in the app's pages table (text layer + OCR) at export time; excerpt = matched word ± 150 characters. Count at 17:50 UTC: 1,522 matches, 163 stop words → ~1,359 candidates on ≤1,090 pages, 326 inventories.
+- Gold: 100 candidates drawn at random (seed 20261208), labelled by Ed by eye on a labelling page: CIPHER (refers to a cipher, coded writing, a cipher key or deciphering) / NOT (sum or figure, number, monogram, surname, place name, other) / UNSURE. Ed labels before any model output on these 100 exists; Claude does not label.
+- Classifiers: Haiku and Sonnet via `claude -p`, one fixed prompt, excerpt only, output {label, quoted evidence}. Run on the gold set only after all 100 labels are in.
+- Baselines (must be beaten): (B0) keyword alone = everything CIPHER; (B1) strong-term rule: CIPHER iff the word matches decifr|cifrar|cifrat|crittogr or is exactly "in cifra"/"cifre".
+- Metrics: precision and recall for CIPHER against gold (UNSURE excluded and reported separately), with counts.
+- CONFIRM (use the classifier to filter all candidates): recall ≥ 0.95 AND precision ≥ 0.95 AND F1 above B1. Prefer Haiku; use Sonnet only if Haiku fails and Sonnet passes.
+- FALSIFY (do not use as a filter, at most as a ranking aid): recall < 0.90, or F1 not above B1.
+- Caveat set in advance: n=100 → a recall of 0.95 on ~80 positives has a 95% interval of roughly ±0.05.
+- 18:10 UTC addendum (before any gold label exists): export by read-only query → 1,420 candidates (949 pages, 274 inventories; 429 from OCR). Gold = qc/cipher1_gold_ids.txt (100 ids, seed 20261208, 39 OCR, 22 archives). Classifier prompt fixed in qc/cipher1_classify.py at this commit; tested only on 4 non-gold items (≈1,830 tokens/item with Haiku). Labelling page: claude.ai artifact "Cipher or not". Scorer qc/cipher1_score.py checked on synthetic labels only.
