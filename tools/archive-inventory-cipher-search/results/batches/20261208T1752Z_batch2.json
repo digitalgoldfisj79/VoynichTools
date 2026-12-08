@@ -1,0 +1,48 @@
+{
+ "pdfs_done": 1238,
+ "text_pages": 74659,
+ "bytes": 3937395045,
+ "ocr_pages": 10670,
+ "tokens": 79800028,
+ "retries": 89,
+ "source_bracket_pages": 707,
+ "flagged": 46,
+ "failures": [
+  {
+   "pdf_url": "https://www.accademianazionalevirgiliana.org/biblioteca/monumenta/1_mon.pdf",
+   "error": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201586-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%2010163.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://www.accademianazionalevirgiliana.org/biblioteca/monumenta/2_mon.pdf",
+   "error": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
+  },
+  {
+   "pdf_url": "http://www.archivi.beniculturali.it/dga/uploads/documents/Rassegna/RAS_2003_1.pdf",
+   "error": "AttributeError: 'NoneType' object has no attribute 'group'"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201587-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201566-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  }
+ ],
+ "left": 7357,
+ "minutes": 280.9,
+ "tokens_per_ocr_page": 7479,
+ "backend": "claude",
+ "skipped_hosts": [
+  "archiviodistato.provincia.padova.it"
+ ],
+ "stopped": null
+}
