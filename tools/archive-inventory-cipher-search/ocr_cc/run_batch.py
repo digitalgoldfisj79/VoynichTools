@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""One unattended batch: take inventory PDFs from the estimate's list, register them in the app, download each,
+keep text-layer pages, OCR scanned pages with Claude Haiku through Claude Code (`claude -p`), redo any page whose
+output has a bracket other than [?], push everything to the app, stop cleanly at --hours.
+
+Run where Claude Code is signed in with your subscription:
+  export WORKER_API_URL=https://cipher-archive-compass.lovable.app/api/public/worker
+  export WORKER_TOKEN=...            # the app's WORKER_TOKEN secret
+  python3 run_batch.py --hours 5 --workers 8
+Fallback backend (pay-per-token): --backend openrouter with OPENROUTER_API_KEY set.
+
+Resumable at every level: registered inventories are cached in state/registered.json; each OCR'd page is cached in
+state/pages/<inventory_id>/<page>.json before upload; PDFs marked done in the app are skipped.
+Each run writes state/runs/<UTC time>.json with pages done, tokens, flags, failures and what is left.
+"""
+import argparse, base64, collections, concurrent.futures as cf, csv, json, os, random, re, subprocess, sys, tempfile, threading, time
+import urllib.parse, urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE))
+from ocr_claude_code import PROMPT, ask as ask_claude  # noqa: E402
+
+STATE = HERE / 'state'; (STATE / 'pages').mkdir(parents=True, exist_ok=True); (STATE / 'runs').mkdir(exist_ok=True)
+PDF_LIST = HERE.parent / 'estimate' / 'results' / 'pdfs.csv'
+BAD_BRACKET = re.compile(r'\[(?!\?\])[^\]]*\]')
+UA = 'InventoryCipherFinder/1.0 (research; polite)'
+MAX_BYTES = 400_000_000
+LOCK = threading.Lock()
+STATS = collections.Counter()
+
+
+def api(action, body):
+    url = os.environ['WORKER_API_URL'].rstrip('/') + '/' + action
+    data = json.dumps(body, ensure_ascii=False).encode()
+    for attempt in range(4):
+        try:
+            r = subprocess.run(['curl', '-sS', '-m', '180', '-X', 'POST', '-H', f"Authorization: Bearer {os.environ['WORKER_TOKEN']}",
+                                '-H', 'Content-Type: application/json', '--data-binary', '@-', url], input=data, capture_output=True)
+            out = json.loads(r.stdout or b'{}')
+            if 'error' in out:
+                raise RuntimeError(out)
+            return out
+        except Exception as e:
+            err = e; time.sleep(5 * (attempt + 1))
+    raise RuntimeError(f'{action}: {err}')
+
+
+def ask_openrouter(jpeg):
+    body = {'model': 'anthropic/claude-haiku-5.5', 'temperature': 0, 'max_tokens': 6000, 'usage': {'include': True},
+            'messages': [{'role': 'system', 'content': PROMPT}, {'role': 'user', 'content': [
+                {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,' + base64.b64encode(jpeg).decode()}},
+                {'type': 'text', 'text': 'Transcribe this page.'}]}]}
+    req = urllib.request.Request('https://openrouter.ai/api/v1/chat/completions', data=json.dumps(body).encode(),
+                                 headers={'Authorization': f"Bearer {os.environ['OPENROUTER_API_KEY']}", 'Content-Type': 'application/json'})
+    t0 = time.time()
+    with urllib.request.urlopen(req, timeout=180) as r:
+        resp = json.loads(r.read())
+    return {'text': resp['choices'][0]['message']['content'] or '', 'model': resp.get('model'), 'usage': resp.get('usage'),
+            'seconds': round(time.time() - t0, 1)}
+
+
+def tokens(u):
+    u = u or {}
+    return sum(u.get(k, 0) or 0 for k in ('input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens', 'output_tokens',
+                                          'prompt_tokens', 'completion_tokens'))
+
+
+def ocr_page(ask, pdf, page, inv_id):
+    cache = STATE / 'pages' / inv_id / f'{page}.json'
+    if cache.exists():
+        return json.loads(cache.read_text())
+    with tempfile.TemporaryDirectory() as td:
+        stem = Path(td) / 'p'
+        subprocess.run(['pdftoppm', '-f', str(page), '-l', str(page), '-scale-to', '2000', '-jpeg', '-jpegopt', 'quality=85',
+                        '-singlefile', pdf, str(stem)], check=True, capture_output=True, timeout=300)
+        jpeg = stem.with_suffix('.jpg').read_bytes()
+    res, tries, used = None, 0, 0
+    while tries < 3:
+        tries += 1
+        res = ask(jpeg)
+        used += tokens(res.get('usage'))
+        if not BAD_BRACKET.search(res['text']):
+            break
+    res['flag'] = 'stray_bracket' if BAD_BRACKET.search(res['text']) else None
+    res['tries'] = tries; res['tokens'] = used
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(res, ensure_ascii=False))
+    with LOCK:
+        STATS['ocr_pages'] += 1; STATS['tokens'] += used; STATS['retries'] += tries - 1
+        if res['flag']:
+            STATS['flagged'] += 1
+    return res
+
+
+def download(url, dst):
+    req = urllib.request.Request(url, headers={'User-Agent': UA})
+    with urllib.request.urlopen(req, timeout=300) as r, open(dst, 'wb') as fh:
+        n = 0
+        while True:
+            b = r.read(1 << 20)
+            if not b:
+                break
+            n += len(b)
+            if n > MAX_BYTES:
+                raise RuntimeError('file over 400 MB')
+            fh.write(b)
+    return n
+
+
+def process(inv, ocr_pool, ask, stop_at):
+    inv_id, url = inv['id'], inv['pdf_url']
+    with tempfile.TemporaryDirectory() as td:
+        pdf = os.path.join(td, 'x.pdf')
+        size = download(url, pdf)
+        info = subprocess.run(['pdfinfo', pdf], capture_output=True, text=True, timeout=120).stdout
+        n = int(re.search(r'Pages:\s+(\d+)', info).group(1))
+        txt = subprocess.run(['pdftotext', '-layout', pdf, '-'], capture_output=True, text=True, timeout=900).stdout.split('\f')
+        txt += [''] * (n - len(txt))
+        text_pages = [{'page_no': i + 1, 'text': t, 'source': 'text_layer'} for i, t in enumerate(txt[:n]) if len(re.sub(r'\s', '', t)) >= 25]
+        scanned = [i + 1 for i, t in enumerate(txt[:n]) if len(re.sub(r'\s', '', t)) < 25]
+        api('update_inventory', {'inventory_id': inv_id, 'status': 'ocr' if scanned else 'splitting', 'page_count': n,
+                                 'file_size': size, 'text_layer_pages': len(text_pages), 'scanned_pages': len(scanned)})
+        for i in range(0, len(text_pages), 300):
+            api('put_pages', {'inventory_id': inv_id, 'pages': text_pages[i:i + 300]})
+        futs = {ocr_pool.submit(ocr_page, ask, pdf, p, inv_id): p for p in scanned}
+        done_pages = []
+        for f in cf.as_completed(futs):
+            r = f.result()
+            done_pages.append({'page_no': futs[f], 'text': r['text'], 'source': 'ocr',
+                               'model': (r.get('model') or 'haiku') + (' [flag: stray bracket]' if r.get('flag') else '')})
+            if len(done_pages) >= 100:
+                api('put_pages', {'inventory_id': inv_id, 'pages': done_pages}); done_pages = []
+        if done_pages:
+            api('put_pages', {'inventory_id': inv_id, 'pages': done_pages})
+    api('update_inventory', {'inventory_id': inv_id, 'status': 'done'})
+    with LOCK:
+        STATS['pdfs_done'] += 1; STATS['text_pages'] += len(text_pages); STATS['bytes'] += size
+
+
+def register_all():
+    reg_file = STATE / 'registered.json'
+    reg = json.loads(reg_file.read_text()) if reg_file.exists() else {}
+    rows = [r for r in csv.DictReader(open(PDF_LIST)) if r['kind'] == 'inventory']
+    by_arch = collections.defaultdict(list)
+    for r in rows:
+        if r['pdf_url'] not in reg:
+            by_arch[r['archive']].append(r)
+    for arch, items in by_arch.items():
+        for i in range(0, len(items), 1000):
+            chunk = [{'pdf_url': r['pdf_url'], 'file_size': int(r['bytes']) if r['bytes'] not in ('', 'None') else None} for r in items[i:i + 1000]]
+            try:
+                out = api('register_inventories', {'archive_name': arch, 'items': chunk})
+            except Exception as e:
+                print('register failed', arch, e, flush=True); continue
+            for inv in out['inventories']:
+                reg[inv['pdf_url']] = {'id': inv['id'], 'status': inv['status'], 'archive': arch}
+        reg_file.write_text(json.dumps(reg))
+    return reg
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--hours', type=float, default=5)
+    ap.add_argument('--workers', type=int, default=8, help='parallel OCR calls')
+    ap.add_argument('--dl-workers', type=int, default=6, help='PDFs in flight (never two from one host)')
+    ap.add_argument('--backend', choices=['claude', 'openrouter'], default='claude')
+    ap.add_argument('--archive', help='only this archive (exact name), e.g. for a test')
+    ap.add_argument('--max-pdfs', type=int)
+    a = ap.parse_args()
+    ask = ask_claude if a.backend == 'claude' else ask_openrouter
+    t0 = time.time(); stop_at = t0 + a.hours * 3600 - 25 * 60    # stop starting new PDFs 25 min before the end
+    reg = register_all()
+    todo = [{'id': v['id'], 'pdf_url': u, 'archive': v['archive']} for u, v in reg.items() if v['status'] != 'done'
+            and not (STATE / 'done' / v['id']).exists() and (not a.archive or v['archive'] == a.archive)]
+    random.Random(408).shuffle(todo)
+    if a.max_pdfs:
+        todo = todo[:a.max_pdfs]
+    print(f'{len(todo)} PDFs to do; stop starting new ones at {time.strftime("%H:%M", time.localtime(stop_at))}', flush=True)
+    busy_hosts, failures = set(), []
+    (STATE / 'done').mkdir(exist_ok=True)
+    with cf.ThreadPoolExecutor(a.workers) as ocr_pool, cf.ThreadPoolExecutor(a.dl_workers) as pdf_pool:
+        running = {}
+        while (todo or running):
+            while todo and len(running) < a.dl_workers and time.time() < stop_at:
+                pick = next((x for x in todo if urllib.parse.urlsplit(x['pdf_url']).netloc not in busy_hosts), None)
+                if not pick:
+                    break
+                todo.remove(pick); host = urllib.parse.urlsplit(pick['pdf_url']).netloc; busy_hosts.add(host)
+                running[pdf_pool.submit(process, pick, ocr_pool, ask, stop_at)] = (pick, host)
+            if not running:
+                break
+            done, _ = cf.wait(running, timeout=30, return_when=cf.FIRST_COMPLETED)
+            for f in done:
+                pick, host = running.pop(f); busy_hosts.discard(host)
+                try:
+                    f.result(); (STATE / 'done' / pick['id']).write_text('ok')
+                except Exception as e:
+                    failures.append({'pdf_url': pick['pdf_url'], 'error': f'{type(e).__name__}: {e}'[:300]})
+                    try:
+                        api('update_inventory', {'inventory_id': pick['id'], 'error': str(e)[:500]})
+                    except Exception:
+                        pass
+            el = (time.time() - t0) / 60
+            print(f"[{el:5.1f} min] pdfs {STATS['pdfs_done']} | ocr pages {STATS['ocr_pages']} | text pages {STATS['text_pages']} | "
+                  f"tokens {STATS['tokens']:,} | flagged {STATS['flagged']} | failed {len(failures)} | left {len(todo)}", flush=True)
+            if time.time() >= stop_at and not running:
+                break
+    summary = dict(STATS, failures=failures, left=len(todo), minutes=round((time.time() - t0) / 60, 1),
+                   tokens_per_ocr_page=round(STATS['tokens'] / STATS['ocr_pages']) if STATS['ocr_pages'] else None, backend=a.backend)
+    out = STATE / 'runs' / (time.strftime('%Y%m%dT%H%MZ', time.gmtime()) + '.json')
+    out.write_text(json.dumps(summary, indent=1))
+    print(json.dumps({k: v for k, v in summary.items() if k != 'failures'}), f'\nfailures: {len(failures)}  -> {out}')
+
+
+if __name__ == '__main__':
+    main()
