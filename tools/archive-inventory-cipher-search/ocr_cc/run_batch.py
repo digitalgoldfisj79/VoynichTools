@@ -23,7 +23,17 @@ from ocr_claude_code import PROMPT, ask as ask_claude  # noqa: E402
 
 STATE = HERE / 'state'; (STATE / 'pages').mkdir(parents=True, exist_ok=True); (STATE / 'runs').mkdir(exist_ok=True)
 PDF_LIST = HERE.parent / 'estimate' / 'results' / 'pdfs.csv'
-BAD_BRACKET = re.compile(r'\[(?!\?\])[^\]]*\]')
+BAD_BRACKET = re.compile(r'\[(?!\?\])([^\]]*)\]')
+# Printed inventories use brackets themselves ([6°], [43r], [1372 (?)], [...]); retrying cannot remove those and
+# only multiplies tokens. Retry only when a bracket reads like model commentary (description of the page).
+COMMENTARY = re.compile(r'annot|nota|margin|illeg|timbro|firma|cancell|aggiunt|interlin|stamp|\bsic\b|\brow\b|column|colonn|'
+                        r'\briga|\bpage\b|pagina|\btext\b|\bword|unclear|crossed|blank|written|seal|sigill|stemm|riferim|'
+                        r'number|\b(?:the|of|and|no|not|with|see)\b', re.I)
+MAX_TRIES = 2
+
+
+def commentary(text):
+    return [b for b in BAD_BRACKET.findall(text) if COMMENTARY.search(b)]
 UA = 'InventoryCipherFinder/1.0 (research; polite)'
 MAX_BYTES = 400_000_000
 LOCK = threading.Lock()
@@ -76,13 +86,14 @@ def ocr_page(ask, pdf, page, inv_id):
                         '-singlefile', pdf, str(stem)], check=True, capture_output=True, timeout=300)
         jpeg = stem.with_suffix('.jpg').read_bytes()
     res, tries, used = None, 0, 0
-    while tries < 3:
+    while tries < MAX_TRIES:
         tries += 1
         res = ask(jpeg)
         used += tokens(res.get('usage'))
-        if not BAD_BRACKET.search(res['text']):
+        if not commentary(res['text']):
             break
-    res['flag'] = 'stray_bracket' if BAD_BRACKET.search(res['text']) else None
+    res['flag'] = 'stray_bracket' if commentary(res['text']) else None
+    res['source_brackets'] = len(BAD_BRACKET.findall(res['text'])) - len(commentary(res['text']))
     res['tries'] = tries; res['tokens'] = used
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(res, ensure_ascii=False))
@@ -90,6 +101,8 @@ def ocr_page(ask, pdf, page, inv_id):
         STATS['ocr_pages'] += 1; STATS['tokens'] += used; STATS['retries'] += tries - 1
         if res['flag']:
             STATS['flagged'] += 1
+        if res['source_brackets']:
+            STATS['source_bracket_pages'] += 1
     return res
 
 
@@ -108,7 +121,7 @@ def download(url, dst):
     return n
 
 
-def process(inv, ocr_pool, ask, stop_at):
+def process(inv, ocr_pool, ask, stop_at, per_pdf):
     inv_id, url = inv['id'], inv['pdf_url']
     with tempfile.TemporaryDirectory() as td:
         pdf = os.path.join(td, 'x.pdf')
@@ -123,12 +136,22 @@ def process(inv, ocr_pool, ask, stop_at):
                                  'file_size': size, 'text_layer_pages': len(text_pages), 'scanned_pages': len(scanned)})
         for i in range(0, len(text_pages), 300):
             api('put_pages', {'inventory_id': inv_id, 'pages': text_pages[i:i + 300]})
-        futs = {ocr_pool.submit(ocr_page, ask, pdf, p, inv_id): p for p in scanned}
-        done_pages = []
-        for f in cf.as_completed(futs):
-            r = f.result()
-            done_pages.append({'page_no': futs[f], 'text': r['text'], 'source': 'ocr',
-                               'model': (r.get('model') or 'haiku') + (' [flag: stray bracket]' if r.get('flag') else '')})
+        # Sliding window: at most per_pdf pages of this PDF queued at once, so one large scan cannot fill the shared
+        # OCR queue and starve the other PDFs in flight.
+        it, futs, done_pages = iter(scanned), {}, []
+        for p in it:
+            futs[ocr_pool.submit(ocr_page, ask, pdf, p, inv_id)] = p
+            if len(futs) >= per_pdf:
+                break
+        while futs:
+            fin, _ = cf.wait(futs, return_when=cf.FIRST_COMPLETED)
+            for f in fin:
+                page = futs.pop(f); r = f.result()
+                done_pages.append({'page_no': page, 'text': r['text'], 'source': 'ocr',
+                                   'model': (r.get('model') or 'haiku') + (' [flag: stray bracket]' if r.get('flag') else '')})
+                nxt = next(it, None)
+                if nxt is not None:
+                    futs[ocr_pool.submit(ocr_page, ask, pdf, nxt, inv_id)] = nxt
             if len(done_pages) >= 100:
                 api('put_pages', {'inventory_id': inv_id, 'pages': done_pages}); done_pages = []
         if done_pages:
@@ -164,11 +187,13 @@ def main():
     ap.add_argument('--hours', type=float, default=5)
     ap.add_argument('--workers', type=int, default=8, help='parallel OCR calls')
     ap.add_argument('--dl-workers', type=int, default=6, help='PDFs in flight (never two from one host)')
+    ap.add_argument('--per-pdf', type=int, help='max OCR pages of one PDF queued at once (default: --workers)')
     ap.add_argument('--backend', choices=['claude', 'openrouter'], default='claude')
     ap.add_argument('--archive', help='only this archive (exact name), e.g. for a test')
     ap.add_argument('--max-pdfs', type=int)
     ap.add_argument('--only-url', help='process just this PDF (testing)')
     a = ap.parse_args()
+    per_pdf = a.per_pdf or a.workers
     ask = ask_claude if a.backend == 'claude' else ask_openrouter
     t0 = time.time(); stop_at = t0 + a.hours * 3600 - 25 * 60    # stop starting new PDFs 25 min before the end
     reg = register_all()
@@ -189,7 +214,7 @@ def main():
                 if not pick:
                     break
                 todo.remove(pick); host = urllib.parse.urlsplit(pick['pdf_url']).netloc; busy_hosts.add(host)
-                running[pdf_pool.submit(process, pick, ocr_pool, ask, stop_at)] = (pick, host)
+                running[pdf_pool.submit(process, pick, ocr_pool, ask, stop_at, per_pdf)] = (pick, host)
             if not running:
                 break
             done, _ = cf.wait(running, timeout=30, return_when=cf.FIRST_COMPLETED)
@@ -205,7 +230,7 @@ def main():
                         pass
             el = (time.time() - t0) / 60
             print(f"[{el:5.1f} min] pdfs {STATS['pdfs_done']} | ocr pages {STATS['ocr_pages']} | text pages {STATS['text_pages']} | "
-                  f"tokens {STATS['tokens']:,} | flagged {STATS['flagged']} | failed {len(failures)} | left {len(todo)}", flush=True)
+                  f"tokens {STATS['tokens']:,} | flagged {STATS['flagged']} | src-bracket {STATS['source_bracket_pages']} | failed {len(failures)} | left {len(todo)}", flush=True)
             if time.time() >= stop_at and not running:
                 break
     summary = dict(STATS, failures=failures, left=len(todo), minutes=round((time.time() - t0) / 60, 1),
