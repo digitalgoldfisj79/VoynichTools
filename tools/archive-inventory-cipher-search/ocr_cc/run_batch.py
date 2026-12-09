@@ -45,6 +45,29 @@ def ink(jpeg):
         return 1.0
 
 
+# Network-outage guard (2026-12-09: a container restart turned ~123 queued PDFs into instant failures).
+NET_ERR = re.compile(r'Connection (?:reset|refused|aborted)|Temporary failure in name resolution|Name or service not known|'
+                     r'Network is unreachable|No route to host|timed out|Remote end closed|RemoteDisconnected|IncompleteRead|'
+                     r'EOF occurred|Could not resolve|curl: \(\d+\)|ECONNRESET|ENOTFOUND|ETIMEDOUT|socket hang up|'
+                     r'urlopen error', re.I)
+
+
+def is_network_error(e):
+    import urllib.error, http.client, socket
+    if isinstance(e, urllib.error.HTTPError):  # the server answered: the network works
+        return False
+    if isinstance(e, (urllib.error.URLError, ConnectionError, TimeoutError, socket.timeout, http.client.HTTPException)):
+        return True
+    return bool(NET_ERR.search(f'{type(e).__name__}: {e}'))
+
+
+def network_ok():
+    """True if the app's host answers at all (any HTTP status)."""
+    host = urllib.parse.urlsplit(os.environ.get('WORKER_API_URL', 'https://cipher-archive-compass.lovable.app')).netloc
+    r = subprocess.run(['curl', '-sS', '-m', '20', '-o', '/dev/null', '-w', '%{http_code}', f'https://{host}/'], capture_output=True, text=True)
+    return r.stdout.strip() not in ('', '000')
+
+
 def commentary(text):
     return [b for b in BAD_BRACKET.findall(text) if COMMENTARY.search(b)]
 UA = 'InventoryCipherFinder/1.0 (research; polite)'
@@ -218,6 +241,8 @@ def main():
     ap.add_argument('--max-pdfs', type=int)
     ap.add_argument('--only-url', help='process just this PDF (testing)')
     ap.add_argument('--blank-ink', type=float, default=BLANK_INK, help='skip OCR below this ink share (0 = never skip)')
+    ap.add_argument('--net-fail-limit', type=int, default=3, help='consecutive network errors that mean an outage')
+    ap.add_argument('--max-outage-min', type=float, default=30, help='stop cleanly after this long without network')
     ap.add_argument('--skip-host', action='append', default=[], help='leave PDFs on this host queued (repeatable), '
                     'e.g. a site that refuses downloads')
     a = ap.parse_args()
@@ -234,6 +259,8 @@ def main():
         todo = todo[:a.max_pdfs]
     print(f'{len(todo)} PDFs to do; stop starting new ones at {time.strftime("%H:%M", time.localtime(stop_at))}', flush=True)
     busy_hosts, failures = set(), []
+    net = {'consec': 0, 'down_since': None, 'last_probe': 0.0, 'requeued': set()}
+    live = STATE / 'runs' / (time.strftime('%Y%m%dT%H%MZ', time.gmtime(t0)) + '_live.json')
 
     def write_summary(stopped=None):
         summary = dict(STATS, failures=failures, left=len(todo), minutes=round((time.time() - t0) / 60, 1),
@@ -242,6 +269,23 @@ def main():
         out = STATE / 'runs' / (time.strftime('%Y%m%dT%H%MZ', time.gmtime()) + '.json')
         out.write_text(json.dumps(summary, indent=1))
         return summary, out
+
+    def checkpoint():  # overwritten every loop, so a hard kill (container restart) still leaves the numbers
+        live.write_text(json.dumps(dict(STATS, failures=failures, left=len(todo), minutes=round((time.time() - t0) / 60, 1),
+                                        stopped='running (live checkpoint)', updated=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())), indent=1))
+
+    def net_check():
+        """During an outage: probe once a minute; resume when the app's host answers; stop cleanly after max_outage."""
+        if net['down_since'] is None or time.time() - net['last_probe'] < 60:
+            return
+        net['last_probe'] = time.time()
+        if network_ok():
+            print(f"network back after {(time.time() - net['down_since']) / 60:.1f} min; resuming", flush=True)
+            net['down_since'] = None; net['consec'] = 0
+        elif time.time() - net['down_since'] > a.max_outage_min * 60:
+            _, out = write_summary(stopped='network_outage')
+            print(f'network down for over {a.max_outage_min:g} min; stopping; summary -> {out}', flush=True)
+            os._exit(3)
 
     def on_term(signum, frame):  # a stopped run still leaves its summary (in-flight PDFs are not counted as failed)
         _, out = write_summary(stopped=signal.Signals(signum).name)
@@ -252,31 +296,44 @@ def main():
     with cf.ThreadPoolExecutor(a.workers) as ocr_pool, cf.ThreadPoolExecutor(a.dl_workers) as pdf_pool:
         running = {}
         while (todo or running):
-            while todo and len(running) < a.dl_workers and time.time() < stop_at:
+            while todo and len(running) < a.dl_workers and time.time() < stop_at and net['down_since'] is None:
                 pick = next((x for x in todo if urllib.parse.urlsplit(x['pdf_url']).netloc not in busy_hosts), None)
                 if not pick:
                     break
                 todo.remove(pick); host = urllib.parse.urlsplit(pick['pdf_url']).netloc; busy_hosts.add(host)
                 running[pdf_pool.submit(process, pick, ocr_pool, ask, stop_at, per_pdf)] = (pick, host)
             if not running:
+                if net['down_since'] is not None and todo and time.time() < stop_at:
+                    time.sleep(15); net_check(); checkpoint(); continue
                 break
             done, _ = cf.wait(running, timeout=30, return_when=cf.FIRST_COMPLETED)
             for f in done:
                 pick, host = running.pop(f); busy_hosts.discard(host)
                 try:
-                    f.result(); (STATE / 'done' / pick['id']).write_text('ok')
+                    f.result(); (STATE / 'done' / pick['id']).write_text('ok'); net['consec'] = 0
                 except Exception as e:
-                    failures.append({'pdf_url': pick['pdf_url'], 'error': f'{type(e).__name__}: {e}'[:300]})
-                    try:
-                        api('update_inventory', {'inventory_id': pick['id'], 'error': str(e)[:500]})
-                    except Exception:
-                        pass
+                    neterr = is_network_error(e)
+                    net['consec'] = net['consec'] + 1 if neterr else 0
+                    if neterr and pick['id'] not in net['requeued']:  # put it back once; not a failure, no error sent to the app
+                        net['requeued'].add(pick['id']); todo.append(pick); STATS['net_requeued'] += 1
+                    else:
+                        failures.append({'pdf_url': pick['pdf_url'], 'error': f'{type(e).__name__}: {e}'[:300]})
+                        try:
+                            api('update_inventory', {'inventory_id': pick['id'], 'error': str(e)[:500]})
+                        except Exception:
+                            pass
+                    if net['consec'] >= a.net_fail_limit and net['down_since'] is None:
+                        net['down_since'] = time.time(); net['last_probe'] = 0.0
+                        print(f"{net['consec']} network errors in a row: pausing new PDFs and probing once a minute", flush=True)
             el = (time.time() - t0) / 60
             print(f"[{el:5.1f} min] pdfs {STATS['pdfs_done']} | ocr pages {STATS['ocr_pages']} | text pages {STATS['text_pages']} | "
-                  f"tokens {STATS['tokens']:,} | flagged {STATS['flagged']} | src-bracket {STATS['source_bracket_pages']} | blank-skip {STATS['blank_skipped']} | failed {len(failures)} | left {len(todo)}", flush=True)
+                  f"tokens {STATS['tokens']:,} | flagged {STATS['flagged']} | src-bracket {STATS['source_bracket_pages']} | blank-skip {STATS['blank_skipped']} | failed {len(failures)} | net-requeued {STATS['net_requeued']} | left {len(todo)}"
+                  + (' | NETWORK DOWN' if net['down_since'] is not None else ''), flush=True)
+            net_check(); checkpoint()
             if time.time() >= stop_at and not running:
                 break
     summary, out = write_summary()
+    live.unlink(missing_ok=True)
     print(json.dumps({k: v for k, v in summary.items() if k != 'failures'}), f'\nfailures: {len(failures)}  -> {out}')
 
 
