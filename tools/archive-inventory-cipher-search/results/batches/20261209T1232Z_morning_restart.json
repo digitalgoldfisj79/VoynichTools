@@ -1,0 +1,73 @@
+{
+ "pdfs_done": 1094,
+ "text_pages": 83171,
+ "bytes": 3655123075,
+ "blank_skipped": 475,
+ "ocr_pages": 10094,
+ "tokens": 74956592,
+ "retries": 38,
+ "source_bracket_pages": 327,
+ "flagged": 11,
+ "failures": [
+  {
+   "pdf_url": "https://archiviodistatocremona.cultura.gov.it/sites/default/files/pdf-fondi-archivio/Sacro%20Monte%20di%20Piet%C3%A0%20di%20Crema.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%20268.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://www.accademianazionalevirgiliana.org/biblioteca/monumenta/2_mon.pdf",
+   "error": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201580-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "http://2.42.228.123/dgagaeta/dga/uploads/documents/Quaderni/5a8ae01e02012.pdf",
+   "error": "HTTPError: HTTP Error 503: Service Unavailable"
+  },
+  {
+   "pdf_url": "https://archiviodistatofrosinone.cultura.gov.it/fileadmin/risorse/a_RISORSE_PAGINE/INVENTARI/Lettera_G/RUBRICA_AUTORIZZAZIONE_A_COSTRUIRE_.pdf",
+   "error": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
+  },
+  {
+   "pdf_url": "https://asmo.cultura.gov.it/fileadmin/risorse/strumenti_di_corredo/ASE_Cancelleria_archivio_materie_comici_rev.pdf",
+   "error": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
+  },
+  {
+   "pdf_url": "https://archiviodistatoperugia.cultura.gov.it/fileadmin/risorse/rubriche_ruoli_matricolari/Spoleto/Spoleto_1847_regg._6-7.pdf",
+   "error": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
+  },
+  {
+   "pdf_url": "https://archiviodistatofrosinone.cultura.gov.it/fileadmin/risorse/a_RISORSE_PAGINE/LISTE_DI_LEVA/1932/1932_Fiuggi_.pdf",
+   "error": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
+  },
+  {
+   "pdf_url": "https://asmo.cultura.gov.it/fileadmin/risorse/strumenti_di_corredo/Camera_ammicasa_biblioteca.pdf",
+   "error": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
+  },
+  {
+   "pdf_url": "http://chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://media.archiviodistatobologna.it/dm_0/asboAnagrafe/IV_292%20Prefettura%20di%20Bologna,%20Soccorso%20invernale.pdf",
+   "error": "URLError: <urlopen error [Errno -2] Name or service not known>"
+  },
+  {
+   "pdf_url": "http://www.archivi.beniculturali.it/dga/uploads/documents/Rassegna/RAS_2003_1.pdf",
+   "error": "AttributeError: 'NoneType' object has no attribute 'group'"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201572-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  }
+ ],
+ "left": 5589,
+ "minutes": 178.3,
+ "tokens_per_ocr_page": 7426,
+ "backend": "claude",
+ "skipped_hosts": [
+  "archiviodistato.provincia.padova.it"
+ ],
+ "stopped": null
+}
