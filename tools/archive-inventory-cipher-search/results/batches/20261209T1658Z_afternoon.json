@@ -1,0 +1,106 @@
+{
+ "pdfs_done": 1876,
+ "text_pages": 127602,
+ "bytes": 6380010950,
+ "ocr_pages": 16753,
+ "tokens": 128938949,
+ "retries": 92,
+ "source_bracket_pages": 917,
+ "blank_skipped": 192,
+ "flagged": 35,
+ "net_requeued": 4,
+ "failures": [
+  {
+   "pdf_url": "https://www.unipa.it/amministrazione/direzionegenerale/sba/u.o.archiviostoricodiateneo/.content/documenti/Catalogo/inventory.pdf",
+   "error": "AttributeError: 'NoneType' object has no attribute 'group'"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201579-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "http://www.archivi.beniculturali.it/dga/uploads/documents/Rassegna/RAS_2003_1.pdf",
+   "error": "AttributeError: 'NoneType' object has no attribute 'group'"
+  },
+  {
+   "pdf_url": "https://ascaltanissetta.cultura.gov.it/fileadmin/risorse/Inventario/Archivio_Storico_Comune_di_Caltanissetta__parte_3_.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://saassipa.cultura.gov.it/wp-content/uploads/2020/06/189-Colonna-di-Cesaro%CC%80.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://ascaltanissetta.cultura.gov.it/fileadmin/risorse/Inventario/Archivio_Storico_Comune_di_Caltanissetta__parte_2_.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201594-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/03/1363.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://saassipa.cultura.gov.it/wp-content/uploads/2021/05/GIORDANO-Larchivio-del-Monte-di-Pietà-di-Palermo_compressed.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "http://2.42.228.123/dgagaeta/dga/uploads/documents/Quaderni/5a8ae01e02012.pdf",
+   "error": "HTTPError: HTTP Error 503: Service Unavailable"
+  },
+  {
+   "pdf_url": "http://www.archivi.beniculturali.it/dga/uploads/documents/FuoriCollana/Pfc_repertorio.pdf",
+   "error": "AttributeError: 'NoneType' object has no attribute 'group'"
+  },
+  {
+   "pdf_url": "https://saassipa.cultura.gov.it/wp-content/uploads/2021/02/28-A-Commenda-della-Magione.-Processi-di-nobilta%CC%80_compressed.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "http://media.regesta.com/dm_0/ASBO/asboAnagrafe/III_172_Prefettura_del_Dipartimento_del_Reno_poi_Legazione_apostolica_-_Atti_riservati.pdf",
+   "error": "HTTPError: HTTP Error 503: Service Unavailable"
+  },
+  {
+   "pdf_url": "https://saassipa.cultura.gov.it/wp-content/uploads/2021/05/GIORDANO-LOspedale-della-SS.-Trinità-di-Termini-Imerese_compressed.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201564-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201591-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201589-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201600-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201587-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/03/1313.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "http://www.accademiaintronati.it/wp-content/uploads/bullettino-2008.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  }
+ ],
+ "left": 3699,
+ "minutes": 230.6,
+ "tokens_per_ocr_page": 7696,
+ "backend": "claude",
+ "skipped_hosts": [
+  "archiviodistato.provincia.padova.it"
+ ],
+ "stopped": "SIGTERM"
+}
