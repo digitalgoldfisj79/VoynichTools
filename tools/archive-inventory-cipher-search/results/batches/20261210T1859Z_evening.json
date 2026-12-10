@@ -1,0 +1,94 @@
+{
+ "net_requeued": 4,
+ "ocr_pages": 5844,
+ "tokens": 44914339,
+ "retries": 11,
+ "pdfs_done": 419,
+ "text_pages": 7529,
+ "bytes": 618240495,
+ "blank_skipped": 1,
+ "source_bracket_pages": 39,
+ "flagged": 3,
+ "failures": [
+  {
+   "pdf_url": "http://bibliotecaestense.beniculturali.it/info/img/esp/i-mo-beu-1925-sc.m.3-colombiana.pdf",
+   "error": "AttributeError: 'NoneType' object has no attribute 'group'"
+  },
+  {
+   "pdf_url": "https://www.unipa.it/amministrazione/direzionegenerale/sba/u.o.archiviostoricodiateneo/.content/documenti/Catalogo/inventory.pdf",
+   "error": "AttributeError: 'NoneType' object has no attribute 'group'"
+  },
+  {
+   "pdf_url": "http://chrome-extension://efaidnbmnnnibpcajpcglclefindmkaj/https://media.archiviodistatobologna.it/dm_0/asboAnagrafe/IV_292%20Prefettura%20di%20Bologna,%20Soccorso%20invernale.pdf",
+   "error": "URLError: <urlopen error [Errno -2] Name or service not known>"
+  },
+  {
+   "pdf_url": "http://www.archivi.beniculturali.it/dga/uploads/documents/Rassegna/RAS_2003_1.pdf",
+   "error": "AttributeError: 'NoneType' object has no attribute 'group'"
+  },
+  {
+   "pdf_url": "https://www.archiviodistatobolzano.beniculturali.it/MW/mediaArchive/Pdf/car/asbz_commgov_202_car_uffinfo.pdf",
+   "error": "URLError: <urlopen error Tunnel connection failed: 502 Bad Gateway>"
+  },
+  {
+   "pdf_url": "http://www.sa-fvg.archivi.beniculturali.it/fileadmin/inventari/archivi_privati/Comitato_di_liberazione_dell_Istria.pdf",
+   "error": "URLError: <urlopen error [Errno -2] Name or service not known>"
+  },
+  {
+   "pdf_url": "http://www.archivi.beniculturali.it/dga/uploads/documents/FuoriCollana/Pfc_repertorio.pdf",
+   "error": "AttributeError: 'NoneType' object has no attribute 'group'"
+  },
+  {
+   "pdf_url": "https://www.accademianazionalevirgiliana.org/biblioteca/monumenta/1_mon.pdf",
+   "error": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
+  },
+  {
+   "pdf_url": "http://2.42.228.123/dgagaeta/dga/uploads/documents/Quaderni/5a8ae01e02012.pdf",
+   "error": "HTTPError: HTTP Error 503: Service Unavailable"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201596-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201567-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/03/1517.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201593-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201578-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201573-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201590-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201584-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  },
+  {
+   "pdf_url": "https://asor.cultura.gov.it/wp-content/uploads/2023/02/Volume%201570-1.pdf",
+   "error": "HTTPError: HTTP Error 404: Not Found"
+  }
+ ],
+ "left": 0,
+ "minutes": 165.2,
+ "tokens_per_ocr_page": 7686,
+ "backend": "claude",
+ "skipped_hosts": [
+  "archiviodistato.provincia.padova.it"
+ ],
+ "stopped": null
+}
