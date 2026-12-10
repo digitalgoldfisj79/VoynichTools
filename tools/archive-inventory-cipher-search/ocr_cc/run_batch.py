@@ -241,6 +241,7 @@ def main():
     ap.add_argument('--max-pdfs', type=int)
     ap.add_argument('--only-url', help='process just this PDF (testing)')
     ap.add_argument('--blank-ink', type=float, default=BLANK_INK, help='skip OCR below this ink share (0 = never skip)')
+    ap.add_argument('--retry-dead', action='store_true', help='also try PDFs listed in dead_links.txt (past HTTP 404s)')
     ap.add_argument('--net-fail-limit', type=int, default=3, help='consecutive network errors that mean an outage')
     ap.add_argument('--max-outage-min', type=float, default=30, help='stop cleanly after this long without network')
     ap.add_argument('--skip-host', action='append', default=[], help='leave PDFs on this host queued (repeatable), '
@@ -254,6 +255,12 @@ def main():
     todo = [{'id': v['id'], 'pdf_url': u, 'archive': v['archive']} for u, v in reg.items() if v['status'] != 'done'
             and not (STATE / 'done' / v['id']).exists() and (not a.archive or v['archive'] == a.archive)
             and (not a.only_url or u == a.only_url) and urllib.parse.urlsplit(u).netloc not in a.skip_host]
+    dead_file = HERE / 'dead_links.txt'
+    dead = set() if a.retry_dead or not dead_file.exists() else {
+        l.strip() for l in dead_file.read_text().splitlines() if l.strip() and not l.startswith('#')}
+    n0 = len(todo); todo = [x for x in todo if x['pdf_url'] not in dead]
+    if n0 - len(todo):
+        print(f'skipping {n0 - len(todo)} PDFs listed in dead_links.txt (past HTTP 404; --retry-dead to include)', flush=True)
     random.Random(408).shuffle(todo)
     if a.max_pdfs:
         todo = todo[:a.max_pdfs]
